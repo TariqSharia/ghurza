@@ -1,0 +1,9 @@
+node_modules/
+.venv/
+.venv-workers/
+python_modules/
+__pycache__/
+.wrangler/
+.dev.vars
+AGENTS.md
+CLAUDE.md

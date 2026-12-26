@@ -1,0 +1,10 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "ghurza",
+  "main": "src/main.py",
+  "compatibility_date": "2026-12-17",
+  "compatibility_flags": ["python_workers"],
+  "assets": { "directory": "./public" },
+  "ai": { "binding": "AI" },
+  "observability": { "enabled": true }
+}
