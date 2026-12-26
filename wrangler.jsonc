@@ -6,5 +6,6 @@
   "compatibility_flags": ["python_workers"],
   "assets": { "directory": "./public" },
   "ai": { "binding": "AI" },
+  "ratelimits": [{ "name": "VISITOR_LIMIT", "namespace_id": "1001", "simple": { "limit": 12, "period": 60 } }],
   "observability": { "enabled": true }
 }
