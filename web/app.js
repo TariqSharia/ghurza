@@ -36,7 +36,7 @@ const TEXT = {
 
 const $ = (id) => document.getElementById(id);
 const calm = matchMedia('(prefers-reduced-motion: reduce)');
-const narrow = matchMedia('(max-width: 860px)');
+const narrow = matchMedia('(max-width: 980px)');
 const wanted = new URLSearchParams(location.search).get('lang');
 let lang = wanted in TEXT ? wanted : (navigator.language || '').startsWith('ar') ? 'ar' : 'en';
 let turns = []; // { question, idea, reply }
@@ -119,7 +119,7 @@ function fit() {
   const long = (document.querySelector('.said')?.textContent.length || 0) > 190;
   const answer = $('answer');
   const largest = () => {
-    const sizes = narrow.matches ? [long ? 20 : 24] : [46, 42, 38, 35, 32, 29, 26, 23, 21];
+    const sizes = narrow.matches ? [long ? 20 : 24] : [56, 50, 46, 42, 38, 35, 32, 29, 26, 23, 21, 19];
     return sizes.find((size) => {
       talk.style.setProperty('--say', `${size}px`);
       return narrow.matches || answer.scrollHeight <= answer.clientHeight + 1;

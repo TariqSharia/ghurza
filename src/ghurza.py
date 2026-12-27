@@ -14,6 +14,7 @@ from facts import EMAIL, FACTS, SOURCES
 BY_ID = {fact_id: (source, text) for fact_id, source, text in FACTS}
 MAX_QUESTION = 500
 MAX_FACTS = 10
+LONGEST = 440  # characters in an answer, so it fits the page in a large text
 MAX_TURNS = 3  # earlier questions sent along, so "and there?" still makes sense
 
 SAY = {
@@ -23,7 +24,7 @@ SAY = {
         "hello": "Hello. I answer questions about Tariq Sharia's work, and I show where each answer comes from. What would you like to know?",
         "record": "Here is what I can show you about that:",
         "closest": f"That is not in Tariq's record, so I will not guess. The closest thing I can show you is below. You can also ask him: {EMAIL}",
-        "cv": f"I do not have the file here, but this is the short version. Tariq is a software developer in Ramallah with over 4 years of experience in enterprise applications, integrations and production support. He leads junior developers, built the core backend of Tendopost, and made Braid, Namliyeh and jobsift. For the full CV, write to him: {EMAIL}",
+        "cv": f"I do not have the file here, but in short: Tariq is a software developer in Ramallah with over 4 years of experience. He leads junior developers, built the core backend of Tendopost, and made Braid, Namliyeh and jobsift. For the full CV, write to him: {EMAIL}",
     },
     "ar": {
         "unknown": f"هذا غير موجود في سجلّ طارق. يمكنكم سؤاله مباشرة: {EMAIL}",
@@ -31,7 +32,7 @@ SAY = {
         "hello": "أهلًا بكم. أجيب عن الأسئلة المتعلقة بعمل طارق، وأعرض مصدر كل إجابة. ماذا تودّون أن تعرفوا؟",
         "record": "هذا ما أستطيع عرضه عن ذلك:",
         "closest": f"هذا غير موجود في سجلّ طارق، ولن أخمّن. أقرب ما أستطيع عرضه تجدونه في الأسفل. ويمكنكم سؤاله مباشرة: {EMAIL}",
-        "cv": f"الملف ليس عندي، لكن هذه خلاصته. طارق مطوّر برمجيات من رام الله، لديه أكثر من 4 سنوات خبرة في تطبيقات المؤسسات وربط الأنظمة ودعم الأنظمة العاملة. يقود مطوّرين مبتدئين، وبنى الأجزاء الأساسية من Tendopost، وأنجز Braid وNamliyeh وjobsift. للحصول على السيرة الكاملة يمكنكم مراسلته: {EMAIL}",
+        "cv": f"الملف ليس عندي، لكن هذه خلاصته. طارق مطوّر برمجيات من رام الله، لديه أكثر من 4 سنوات خبرة. يقود مطوّرين مبتدئين، وبنى الأجزاء الأساسية من Tendopost، وأنجز Braid وNamliyeh وjobsift. للحصول على السيرة الكاملة يمكنكم مراسلته: {EMAIL}",
     },
 }
 
@@ -186,8 +187,14 @@ def exact(answer: str) -> str:
 
 
 def proven_part(answer: str, ids: list[str]) -> str:
-    """Leaves out only the sentences that the facts do not prove."""
-    return " ".join(s for s in SENTENCE.split(answer) if is_proven(s, ids))
+    """Leaves out only the sentences that the facts do not prove, and stops before the answer gets too long to read."""
+    kept = ""
+    for sentence in SENTENCE.split(answer):
+        if is_proven(sentence, ids):
+            if kept and len(kept) + len(sentence) > LONGEST:
+                break
+            kept = f"{kept} {sentence}".strip()
+    return kept
 
 
 def with_missing_facts(answer: str, ids: list[str]) -> list[str]:

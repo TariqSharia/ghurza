@@ -7,8 +7,684 @@
 <meta name="description" content="Ask about the work of Tariq Sharia, software developer. Every answer comes with its proof, and a needle stitches while it answers.">
 <meta name="theme-color" content="#6f0a1d">
 <link rel="icon" href="/icon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="/style.css">
-<script type="module" src="/app.js"></script>
+<style>
+@font-face { font-family: 'Readex Pro'; src: url('/fonts/readex-pro-latin.woff2') format('woff2'); font-weight: 160 700; font-display: swap; unicode-range: U+0000-00FF, U+2000-206F; }
+@font-face { font-family: 'Readex Pro'; src: url('/fonts/readex-pro-arabic.woff2') format('woff2'); font-weight: 160 700; font-display: swap; unicode-range: U+0600-06FF, U+0750-077F, U+FB50-FDFF, U+FE70-FEFC; }
+
+:root { --ground: #6f0a1d; --ink: #1c1a22; --soft: #5a5866; --thread: #a3102b; color-scheme: light; }
+* { box-sizing: border-box; min-width: 0; }
+[hidden] { display: none !important; }
+html { background: var(--ground); transition: background-color .8s; -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0; min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; color: #fff;
+  background: radial-gradient(circle at 1px 1px, rgba(255, 255, 255, .09) 1px, transparent 1.3px) 0 0 / 7px 7px;
+  font: 400 17px/1.55 'Readex Pro', system-ui, sans-serif; -webkit-font-smoothing: antialiased; font-variant-numeric: tabular-nums;
+}
+button, input { font: inherit; color: inherit; }
+button { cursor: pointer; }
+button { transition: scale .15s, background-color .15s, color .15s; }
+button:active:enabled { scale: .97; }
+button:disabled { cursor: default; opacity: .55; }
+:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+h1 { margin: 0; font-size: 24px; font-weight: 600; line-height: 1.3; }
+h1 span { font-weight: 400; }
+
+header { padding: 8px 32px 2px; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 0 24px; }
+header p { margin: 0; font-size: 16px; text-align: center; }
+nav { display: flex; justify-content: flex-end; gap: 22px; }
+nav button, #turns button, .more { min-height: 40px; padding: 0; border: 0; background: none; text-decoration: underline; text-underline-offset: 4px; font-size: 16px; }
+
+/* A wide screen: everything fits the window. The answer is the focus, the needle works beside it. */
+.chat { height: 100vh; height: 100dvh; min-height: 540px; }
+.chat main { flex: 1; min-height: 0; padding: 8px 32px; display: flex; align-items: center; justify-content: center; gap: 32px; }
+#cloth { position: relative; flex: none; width: min(40%, calc((100vh - 200px) * 35 / 27)); aspect-ratio: 35 / 27; }
+#cloth canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+[dir=rtl] #cloth canvas { transform: scaleX(-1); }
+
+#talk { flex: 1; max-width: 1100px; height: 100%; padding: 22px 36px; display: flex; flex-direction: column; justify-content: center; background: #fff; color: var(--ink); border-radius: 28px; border-start-start-radius: 4px; }
+#talk :focus-visible { outline-color: var(--ink); }
+#answer { flex: 0 1 auto; max-height: 100%; min-height: 0; overflow-y: auto; scrollbar-width: thin; }
+#talk p { margin: 0; overflow-wrap: break-word; }
+#talk a { color: var(--thread); text-underline-offset: 5px; text-decoration-thickness: 1.5px; }
+.asked { color: var(--soft); font-size: 18px; margin-bottom: 10px !important; }
+.said { font-size: var(--say, 34px); font-weight: 400; line-height: 1.32; text-wrap: pretty; }
+[lang=ar] .said { line-height: 1.55; }
+.waiting { color: var(--soft); }
+.only-proof > .said, .only-proof > .links, .tight:not(.only-proof) > .proof, .spare { display: none; }
+.tight > .spare { display: revert; }
+.promise { margin-top: 16px !important; font-size: 19px; }
+.fresh span { animation: word .45s both; }
+@keyframes word { from { opacity: 0; } }
+.links { display: flex; flex-wrap: wrap; gap: 0 26px; margin-top: 6px !important; font-size: 18px; font-weight: 500; }
+.links a { line-height: 42px; }
+.proof { list-style: none; margin: 14px 0 0; padding: 12px 0 0; border-top: 1.5px dashed var(--thread); display: grid; gap: 6px; font-size: 16px; line-height: 1.45; }
+.from { color: var(--soft); }
+.more { font-size: 15px; }
+#turns { flex: none; display: flex; align-items: center; gap: 18px; margin-top: 4px; font-size: 15px; }
+.thinking { display: block; margin-top: 18px; }
+.thinking path { stroke: var(--thread); stroke-width: 3; stroke-linecap: round; fill: none; animation: sew 1.1s infinite; }
+.thinking path:nth-child(2) { animation-delay: .2s; }
+.thinking path:nth-child(3) { animation-delay: .4s; }
+@keyframes sew { 50% { opacity: .2; } }
+
+form { width: 100%; padding: 6px 32px 4px; }
+#ideas { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; min-height: 44px; }
+#ideas button { min-height: 44px; padding: 6px 18px; border: 1.5px solid #fff; border-radius: 22px; background: none; font-size: 16px; }
+#ideas button:hover:enabled { background: #fff; color: var(--ink); }
+#ideas .surprise { border-style: dashed; }
+.row { display: flex; gap: 10px; }
+#question { flex: 1; height: 52px; padding: 0 22px; border: 0; border-radius: 26px; background: #fff; color: var(--ink); font-size: 18px; }
+#question::placeholder { color: var(--soft); opacity: 1; }
+#send { height: 52px; padding: 0 32px; border: 0; border-radius: 26px; background: #fff; color: var(--ink); font-weight: 600; }
+
+footer { padding: 0 32px 4px; display: flex; flex-wrap: wrap; align-items: center; gap: 0 20px; font-size: 14px; }
+footer a { color: #fff; line-height: 40px; text-underline-offset: 4px; }
+
+/* The page with all facts */
+.facts { background: #fff; color: var(--ink); }
+.facts :focus-visible { outline-color: var(--ink); }
+.facts header { display: flex; flex-wrap: wrap; justify-content: space-between; padding-block: 16px; background: var(--ground); color: #fff; }
+.facts header { padding-inline: 32px; }
+.facts header a { color: #fff; line-height: 44px; text-underline-offset: 4px; }
+.facts main { width: 100%; max-width: 820px; margin: 0 auto; padding: 28px 24px 48px; }
+.facts h2 { margin: 32px 0 6px; font-size: 20px; font-weight: 600; line-height: 1.35; }
+.facts h2 + p { margin: 0; color: var(--soft); font-size: 15px; }
+.facts ul { margin: 8px 0 0; padding-inline-start: 20px; }
+.facts li { margin-bottom: 6px; }
+.facts li::marker { content: '× '; color: var(--thread); }
+.facts main a { color: var(--thread); text-underline-offset: 4px; margin-inline-end: 16px; }
+
+/* A short window: smaller head and foot, so the answer keeps its room */
+@media (max-height: 700px) and (min-width: 981px) {
+  header { padding-top: 2px; }
+  #ideas { flex-wrap: nowrap; overflow: hidden; margin-bottom: 8px; }
+  #ideas button { white-space: nowrap; min-height: 40px; font-size: 15px; padding: 4px 16px; }
+  #question, #send { height: 46px; }
+  footer a { line-height: 34px; }
+}
+
+@media (max-width: 980px) {
+  .chat { height: auto; min-height: 100vh; min-height: 100dvh; }
+  header { padding: 6px 18px 0; grid-template-columns: 1fr auto; }
+  header p { grid-column: 1 / -1; grid-row: 2; text-align: start; font-size: 15px; }
+  nav { gap: 18px; }
+  .chat main { flex-direction: column; justify-content: flex-start; gap: 14px; padding: 8px 18px; }
+  #cloth { width: min(100%, 520px, 50vh); }
+  #talk { flex: none; width: 100%; max-width: 620px; height: auto; padding: 18px 20px; border-radius: 26px; border-start-start-radius: 4px; }
+  #answer { overflow: visible; max-height: none; }
+  .only-proof > .said, .only-proof > .links { display: revert; }
+  form { position: sticky; bottom: 0; padding: 10px 18px; background: var(--ground); transition: background-color .8s; }
+  #ideas { flex-wrap: nowrap; justify-content: flex-start; overflow-x: auto; margin: 0 -18px 10px; padding: 3px 18px; scrollbar-width: none; }
+  #ideas button { flex: none; }
+  #send { padding: 0 22px; }
+  footer { padding-inline: 18px; justify-content: flex-start; gap: 0 16px; }
+  footer a { line-height: 40px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+</style>
+<script type="module">
+// The embroidery. Every motif is a small grid drawn by hand here: '#' is one cross stitch.
+// One question adds one motif and a piece of the border, about 35 stitches. Six questions finish a cloth.
+
+const COLS = 35;
+const ROWS = 27;
+const PER_CLOTH = 6;
+
+const SMALL = {
+  star: ['...#...', '.#.#.#.', '..###..', '###.###', '..###..', '.#.#.#.', '...#...'],
+  cypress: ['...#...', '..###..', '..#.#..', '.#####.', '.#.#.#.', '#######', '...#...'],
+  flower: ['.##.##.', '#..#..#', '#.###.#', '.##.##.', '#.###.#', '#..#..#', '.##.##.'],
+  bird: ['....##.', '....###', '#..###.', '######.', '.####..', '..##...', '..#.#..'],
+  diamond: ['...#...', '..#.#..', '.#.#.#.', '#.#.#.#', '.#.#.#.', '..#.#..', '...#...'],
+  tile: ['#.###.#', '.#...#.', '#..#..#', '#.###.#', '#..#..#', '.#...#.', '#.###.#'],
+};
+
+const LARGE = {
+  bird: ['..........###..', '.........##.##.', '.........######', '#........####..', '##......#####..', '###...#######..', '.############..', '..##.##.####...', '...##.##.##....', '....######.....', '......#.#......', '.....##.##.....'],
+  star: ['......#......', '.....###.....', '...#.#.#.#...', '..##..#..##..', '...#.###.#...', '.#..#####..#.', '###.##.##.###', '.#..#####..#.', '...#.###.#...', '..##..#..##..', '...#.#.#.#...', '.....###.....', '......#......'],
+  cypress: ['......#......', '.....###.....', '.....###.....', '....#.#.#....', '....#####....', '...##.#.##...', '...#.###.#...', '..##.###.##..', '..#.#.#.#.#..', '..#########..', '...#.###.#...', '......#......', '....#####....'],
+};
+
+const CLOTHS = [
+  { ground: '#6f0a1d', main: '#ffffff', second: '#f7a9b5', center: 'bird', side: ['star', 'cypress', 'flower'] },
+  { ground: '#1d2f5c', main: '#ffffff', second: '#9cc8ee', center: 'star', side: ['bird', 'diamond', 'tile'] },
+  { ground: '#17483a', main: '#ffffff', second: '#a9d8b8', center: 'cypress', side: ['flower', 'bird', 'star'] },
+];
+
+// Sewing order: left to right, then right to left on the next row, so the needle never jumps far.
+const snake = (cells) => cells.sort((a, b) => a.y - b.y || (a.y % 2 ? b.x - a.x : a.x - b.x));
+const mirror = (cells) => snake(cells.map((c) => ({ ...c, x: COLS - 1 - c.x })));
+
+function place(rows, left, top, color) {
+  const cells = [];
+  rows.forEach((row, y) => [...row].forEach((mark, x) => mark === '#' && cells.push({ x: left + x, y: top + y, color })));
+  return snake(cells);
+}
+
+function plan(cloth) {
+  const large = LARGE[cloth.center];
+  const center = place(large, Math.floor((COLS - large[0].length) / 2), Math.floor((ROWS - large.length) / 2), cloth.main);
+
+  const frame = [];
+  for (let x = 0; x < COLS / 2; x += 2) frame.push({ x, y: 0 }, { x, y: ROWS - 1 });
+  for (let y = 2; y < ROWS - 2; y += 2) frame.push({ x: 0, y });
+
+  const parts = [];
+  cloth.side.forEach((name, row) => {
+    const motif = place(SMALL[name], 2, 2 + row * 8, row === 1 ? cloth.second : cloth.main);
+    const edge = snake(frame.filter((c) => Math.min(2, Math.floor(c.y / 9)) === row).map((c) => ({ ...c, color: cloth.second })));
+    parts.push({ motif, edge }, { motif: name === 'bird' ? place(SMALL.bird.map((r) => [...r].reverse().join('')), 26, 2 + row * 8, motif[0].color) : mirror(motif), edge: mirror(edge) });
+  });
+  return { center, parts };
+}
+
+class Cloth {
+  constructor(holder) {
+    this.holder = holder;
+    [this.fabric, this.front] = holder.querySelectorAll('canvas');
+    this.still = matchMedia('(prefers-reduced-motion: reduce)');
+    this.frame = this.frame.bind(this);
+    new ResizeObserver(() => this.redraw()).observe(holder);
+    this.restart();
+  }
+
+  // The needle stitches the center piece as a greeting.
+  restart() {
+    this.count = 0;
+    this.open(0);
+    this.sew(this.plan.center, 2600);
+  }
+
+  open(number) {
+    this.number = number;
+    this.plan = plan(CLOTHS[number % CLOTHS.length]);
+    this.done = [];
+    this.queue = [];
+    this.last = null;
+    this.tip = null;
+    this.waiting = false;
+    this.redraw();
+    document.documentElement.style.setProperty('--ground', CLOTHS[number % CLOTHS.length].ground);
+  }
+
+  // A question was sent. The needle sews a little of the border, slowly, until the answer comes.
+  wait() {
+    const number = Math.floor(this.count / PER_CLOTH);
+    if (number !== this.number) {
+      this.open(number);
+      this.add(this.plan.center);
+    }
+    this.finish();
+    this.waiting = true;
+    const part = this.plan.parts[this.count % PER_CLOTH];
+    this.sew(part.edge.filter((c) => !this.done.includes(c)), 3500);
+  }
+
+  // Proven answers become stitches. Without proof the needle leaves holes.
+  answer(proven) {
+    this.waiting = false;
+    const part = this.plan.parts[this.count % PER_CLOTH];
+    this.finish();
+    this.count += 1;
+    this.sew(proven ? part.motif : part.motif.map((c) => ({ ...c, hole: true })), 1700);
+  }
+
+  // Greetings, private questions and errors add nothing.
+  rest() {
+    this.waiting = false;
+    this.finish();
+  }
+
+  sew(cells, time) {
+    this.queue = cells.slice();
+    this.speed = cells.length / time;
+    this.owed = 0;
+    this.before = 0;
+    if (this.still.matches) return this.finish();
+    cancelAnimationFrame(this.request);
+    this.request = requestAnimationFrame(this.frame);
+  }
+
+  add(cells) {
+    const g = this.fabric.getContext('2d');
+    for (const cell of cells) {
+      this.stitch(g, cell);
+      this.done.push(cell);
+      this.last = cell;
+    }
+  }
+
+  finish() {
+    this.add(this.queue);
+    this.queue = [];
+    if (this.last && this.still.matches) this.tip = this.middle(this.last);
+    this.needle(0);
+  }
+
+  frame(now) {
+    const passed = Math.min(60, this.before ? now - this.before : 16);
+    this.before = now;
+    this.owed += passed * this.speed;
+    while (this.owed >= 1 && this.queue.length) {
+      this.add([this.queue.shift()]);
+      this.owed -= 1;
+    }
+    const goal = this.middle(this.queue[0] || this.last);
+    this.tip ??= goal;
+    const pull = 1 - 0.82 ** (passed / 16);
+    this.tip = [this.tip[0] + (goal[0] - this.tip[0]) * pull, this.tip[1] + (goal[1] - this.tip[1]) * pull];
+    const arrived = !this.queue.length && Math.hypot(goal[0] - this.tip[0], goal[1] - this.tip[1]) < 0.03;
+    const busy = !arrived || this.waiting;
+    this.needle(busy ? Math.abs(Math.sin(now / (this.waiting ? 320 : 130))) : 0);
+    if (busy) this.request = requestAnimationFrame(this.frame);
+  }
+
+  middle(cell) {
+    return cell ? [cell.x + 0.5, cell.y + 0.5] : [COLS / 2, ROWS / 2];
+  }
+
+  redraw() {
+    const width = this.holder.clientWidth;
+    if (!width) return;
+    this.unit = width / COLS;
+    const sharp = Math.min(3, devicePixelRatio || 1);
+    for (const canvas of [this.fabric, this.front]) {
+      canvas.width = Math.round(width * sharp);
+      canvas.height = Math.round(this.unit * ROWS * sharp);
+      canvas.getContext('2d').setTransform(sharp, 0, 0, sharp, 0, 0);
+    }
+    const g = this.fabric.getContext('2d');
+    g.fillStyle = 'rgba(255,255,255,.32)';
+    for (const cell of [this.plan.center, ...this.plan.parts.flatMap((p) => [p.motif, p.edge])].flat()) {
+      g.beginPath();
+      g.arc((cell.x + 0.5) * this.unit, (cell.y + 0.5) * this.unit, Math.max(0.9, this.unit * 0.075), 0, 7);
+      g.fill();
+    }
+    this.done.forEach((cell) => this.stitch(g, cell));
+    this.needle(0);
+  }
+
+  stitch(g, cell) {
+    const size = this.unit;
+    const [x, y, gap] = [cell.x * size, cell.y * size, size * 0.16];
+    g.strokeStyle = cell.color;
+    g.lineCap = 'round';
+    if (cell.hole) {
+      g.lineWidth = Math.max(1.2, size * 0.08);
+      g.beginPath();
+      g.arc(x + size / 2, y + size / 2, size * 0.17, 0, 7);
+      g.stroke();
+      return;
+    }
+    g.lineWidth = size * 0.23;
+    g.beginPath();
+    g.moveTo(x + gap, y + size - gap);
+    g.lineTo(x + size - gap, y + gap);
+    g.moveTo(x + gap, y + gap);
+    g.lineTo(x + size - gap, y + size - gap);
+    g.stroke();
+  }
+
+  // lift: 0 = the tip is in the cloth, 1 = pulled up.
+  needle(lift) {
+    const g = this.front.getContext('2d');
+    const u = this.unit;
+    g.clearRect(0, 0, COLS * u, ROWS * u);
+    if (!this.last && !this.tip) return;
+    const [tx, ty] = this.tip || this.middle(this.last);
+    const [lx, ly] = this.middle(this.last || this.queue[0]).map((v) => v * u);
+    const side = tx > COLS * 0.78 ? -1 : 1;
+    const up = ty > ROWS * 0.24 ? -1 : 1;
+    const [ax, ay] = [0.62 * side, 0.785 * up];
+    const length = Math.max(48, u * 5.4);
+    const off = 3 + lift * u * 1.2;
+    const [x, y] = [tx * u + ax * off, ty * u + ay * off];
+    const [ex, ey] = [x + ax * length, y + ay * length];
+    const [qx, qy] = [ex - ax * 8, ey - ay * 8];
+    const [nx, ny] = [-ay * 4.2, ax * 4.2];
+    g.lineCap = g.lineJoin = 'round';
+
+    g.strokeStyle = 'rgba(0,0,0,.28)';
+    g.lineWidth = 5;
+    g.beginPath();
+    g.moveTo(x + 4, y + 6);
+    g.lineTo(ex + 6, ey + 10);
+    g.stroke();
+
+    g.strokeStyle = (this.last || this.queue[0]).color;
+    g.lineWidth = Math.max(1.5, u * 0.09);
+    g.beginPath();
+    g.moveTo(lx, ly);
+    g.bezierCurveTo(lx - side * u * 2.2, ly + u * 2.2, qx + side * u * 2.6, qy + u * (3 - lift * 1.8), qx, qy);
+    g.quadraticCurveTo(qx + side * u * 1.3, qy - u * 0.4, qx + side * u * 1.5, qy + u * 1.3);
+    g.stroke();
+
+    g.beginPath();
+    g.moveTo(x, y);
+    g.lineTo(ex + nx, ey + ny);
+    g.quadraticCurveTo(ex + ax * 7, ey + ay * 7, ex - nx, ey - ny);
+    g.closePath();
+    g.fillStyle = '#f5c542';
+    g.fill();
+    g.strokeStyle = '#5c3d00';
+    g.lineWidth = 1.3;
+    g.stroke();
+    g.lineWidth = 2.3;
+    g.beginPath();
+    g.moveTo(ex - ax * 11, ey - ay * 11);
+    g.lineTo(ex - ax * 4, ey - ay * 4);
+    g.stroke();
+  }
+}
+
+// Ready questions. `about` names the facts that answer one, so the page can suggest what was not shown yet.
+const QUESTIONS = [
+  { about: ['all'], en: 'What has he built?', ar: 'ماذا بنى حتى الآن؟' },
+  { about: ['ets-1'], en: 'What has he delivered at work?', ar: 'ماذا أنجز في وظيفته؟' },
+  { about: ['ets-2'], en: 'What does he do when a live system breaks?', ar: 'ماذا يفعل عندما يتعطّل نظام يعمل؟' },
+  { about: ['ets-5'], en: 'Has he led other developers?', ar: 'هل قاد مطوّرين آخرين؟' },
+  { about: ['ets-3'], en: 'Does he work with clients directly?', ar: 'هل يتعامل مع العملاء مباشرة؟' },
+  { about: ['ets-7'], en: 'Who asks him for help?', ar: 'من يطلب مساعدته؟' },
+  { about: ['pro-1'], en: 'What is Tendopost?', ar: 'ما هو Tendopost؟' },
+  { about: ['pro-2', 'pro-3'], en: 'How does Tendopost send so many emails?', ar: 'كيف يرسل Tendopost هذا العدد من الرسائل؟' },
+  { about: ['pro-4'], en: 'How did he put Tendopost online?', ar: 'كيف نشر Tendopost على الإنترنت؟' },
+  { about: ['job-1'], en: 'What does his Telegram job bot do?', ar: 'ماذا يفعل بوت الوظائف الذي بناه على Telegram؟' },
+  { about: ['tfr-1'], en: 'What did he do for Future Rize?', ar: 'ماذا قدّم لموقع Future Rize؟' },
+  { about: ['braid-1'], en: 'What is Braid?', ar: 'ما هو Braid؟' },
+  { about: ['braid-2'], en: 'How was Braid tested?', ar: 'كيف اختُبر Braid؟' },
+  { about: ['nam-1'], en: 'What is Namliyeh?', ar: 'ما هو Namliyeh؟' },
+  { about: ['nam-2'], en: 'What can Namliyeh do at home?', ar: 'بماذا يفيد Namliyeh في البيت؟' },
+  { about: ['ghz-1'], en: 'How were you built?', ar: 'كيف بُنيت غرزة؟' },
+  { about: ['ghz-2'], en: 'How do I know you are not inventing this?', ar: 'كيف أتأكد أن الإجابات ليست مختلقة؟' },
+  { about: ['cfp-1'], en: 'Has he taught others?', ar: 'هل درّس آخرين؟' },
+  { about: ['edu-4'], en: 'What was he doing in Seoul?', ar: 'ماذا كان يفعل في سيول؟' },
+  { about: ['edu-1', 'edu-3'], en: 'What did he study?', ar: 'ماذا درس؟' },
+  { about: ['edu-2', 'cv-9'], en: 'Is he certified in Appian?', ar: 'هل لديه شهادات في Appian؟' },
+  { about: ['cv-5'], en: 'Which programming languages does he use?', ar: 'ما لغات البرمجة التي يستخدمها؟' },
+  { about: ['cv-6'], en: 'Which databases does he know?', ar: 'ما قواعد البيانات التي يعرفها؟' },
+  { about: ['cv-3'], en: 'Which languages does he speak?', ar: 'ما اللغات التي يتحدثها؟' },
+  { about: ['none'], en: 'Has he used Kubernetes?', ar: 'هل عمل على Kubernetes؟' },
+];
+
+const group = (id) => id.split('-')[0];
+// Another order for every visit.
+const order = QUESTIONS.map((_, i) => i).sort(() => Math.random() - 0.5);
+
+// One question that goes deeper into the last answer, then questions about things not mentioned yet.
+function suggest(asked, seen, last, amount = 3) {
+  // The question without an answer in the record waits a little: it shows that Ghurza does not guess.
+  const free = order.filter((i) => (asked.size > 2 || QUESTIONS[i].about[0] !== 'none') && !asked.has(i) && !QUESTIONS[i].about.every((id) => seen.has(id)));
+  const seenGroups = new Set([...seen].map(group));
+  const lastGroups = new Set(last.map(group));
+  const has = (i, groups) => QUESTIONS[i].about.some((id) => groups.has(group(id)));
+  const picks = [];
+  const take = (list, limit) => {
+    for (const i of list) {
+      const topic = group(QUESTIONS[i].about[0]);
+      if (picks.length >= limit) return;
+      if (!picks.includes(i) && !picks.some((p) => group(QUESTIONS[p].about[0]) === topic)) picks.push(i);
+    }
+  };
+  if (!asked.size && !seen.size) picks.push(0);
+  else if (lastGroups.size <= 2) take(free.filter((i) => has(i, lastGroups)), 1);
+  take(free.filter((i) => !has(i, seenGroups)), amount);
+  take(free, amount);
+  return picks;
+}
+
+
+const EMAIL = 't.sharia2000@gmail.com';
+
+const TEXT = {
+  en: {
+    title: 'Ghurza: ask about Tariq Sharia’s work',
+    hello: 'Hello, I am Ghurza. Ask me anything about Tariq Sharia’s work.',
+    promise: 'I show the proof with every answer, and each one adds to the tatreez.',
+    label: 'Your question', hint: 'Ask in your own words', ask: 'Ask', again: 'Start again', other: 'العربية', surprise: 'Surprise me',
+    earlier: 'Earlier', later: 'Later', of: (a, b) => `${a} of ${b}`,
+    open: 'Open', code: 'Code', more: (n) => (n === 1 ? 'Show the proof' : `All ${n} proofs`), less: 'Back to the answer', thinking: 'Ghurza is answering',
+    slow: 'That was many questions in one minute. Please wait a little and ask again.',
+    resting: 'I cannot answer right now. Everything I know about Tariq is on one page:', facts: 'All facts',
+    progress: (left) => (left === PER_CLOTH ? 'Six questions finish a cloth' : left === 1 ? 'One more question finishes this cloth' : `${left} more questions finish this cloth`),
+    finished: 'The cloth is finished. The next question starts a new one',
+    made: 'Designed and built by Tariq Sharia with AI-assisted development.', saved: 'Conversations are not saved.', source: 'Code',
+    cloth: 'The embroidery. Each proven answer adds a stitched motif.',
+  },
+  ar: {
+    title: 'غرزة: أسئلة عن عمل طارق',
+    hello: 'أهلًا، أنا غرزة. اسألوني ما شئتم عن عمل طارق.',
+    promise: 'أعرض الدليل مع كل إجابة، وكل إجابة تضيف إلى التطريز.',
+    label: 'سؤالكم', hint: 'اسألوا بكلماتكم', ask: 'إرسال', again: 'من البداية', other: 'English', surprise: 'فاجئيني',
+    earlier: 'السابق', later: 'التالي', of: (a, b) => `${a} من ${b}`,
+    open: 'فتح', code: 'الشيفرة', more: (n) => (n === 1 ? 'عرض الدليل' : `كل الأدلة (${n})`), less: 'العودة إلى الإجابة', thinking: 'غرزة تجيب الآن',
+    slow: 'وصلت أسئلة كثيرة في دقيقة واحدة. يُرجى الانتظار قليلًا ثم السؤال من جديد.',
+    resting: 'لا أستطيع الإجابة الآن. كل ما أعرفه عن طارق موجود في صفحة واحدة:', facts: 'كل المعلومات',
+    progress: (left) => (left === PER_CLOTH ? 'ستة أسئلة تُكمل القطعة' : left === 1 ? 'سؤال واحد يُكمل القطعة' : left === 2 ? 'سؤالان يُكملان القطعة' : `${left} أسئلة تُكمل القطعة`),
+    finished: 'اكتملت القطعة. السؤال التالي يبدأ قطعة جديدة',
+    made: 'من تصميم طارق وتطويره، بمساعدة أدوات الذكاء الاصطناعي.', saved: 'لا نحفظ المحادثات.', source: 'الشيفرة المصدرية',
+    cloth: 'التطريز. كل إجابة مثبتة تضيف وحدة مطرّزة.',
+  },
+};
+
+const $ = (id) => document.getElementById(id);
+const calm = matchMedia('(prefers-reduced-motion: reduce)');
+const narrow = matchMedia('(max-width: 980px)');
+const wanted = new URLSearchParams(location.search).get('lang');
+let lang = wanted in TEXT ? wanted : (navigator.language || '').startsWith('ar') ? 'ar' : 'en';
+let turns = []; // { question, idea, reply }
+let shown = -1;
+let busy = null;
+let ideas = suggest(new Set(), new Set(), []);
+let round = 0; // "Start again" makes a late answer from before it count for nothing
+const cloth = new Cloth($('cloth'));
+
+function make(tag, attributes = {}, ...children) {
+  const element = document.createElement(tag);
+  for (const [name, value] of Object.entries(attributes)) element.setAttribute(name, value);
+  element.append(...children);
+  return element;
+}
+
+// Text from the server is always added as text, never as HTML. Only his email becomes a link.
+// A new answer appears word by word, while the needle works.
+function say(text, fresh) {
+  const line = make('p', { class: fresh ? 'said fresh' : 'said', dir: 'auto' });
+  text.split(EMAIL).forEach((part, i) => {
+    if (i) line.append(make('a', { href: `mailto:${EMAIL}`, dir: 'ltr' }, EMAIL));
+    if (fresh) line.append(...part.split(/(\s+)/).map((word) => (word.trim() ? make('span', {}, word) : word)));
+    else line.append(part);
+  });
+  const words = line.querySelectorAll('span');
+  const pause = Math.min(45, 1500 / words.length);
+  words.forEach((word, i) => { word.style.animationDelay = `${i * pause}ms`; });
+  return line;
+}
+
+function sourceLinks(proof) {
+  const t = TEXT[lang];
+  const sources = new Map(proof.map((p) => [p.from.name, p.from]));
+  const links = [];
+  for (const [name, from] of sources) {
+    if (from.live) links.push(make('a', { href: from.live, target: '_blank', rel: 'noopener' }, `${t.open} `, make('bdi', {}, name)));
+    if (from.code && (sources.size <= 2 || !from.live)) links.push(make('a', { href: from.code, target: '_blank', rel: 'noopener' }, `${t.code}: `, make('bdi', {}, name)));
+  }
+  return links.length ? [make('p', { class: 'links' }, ...links)] : [];
+}
+
+function proofList(proof) {
+  if (!proof.length) return [];
+  const t = TEXT[lang];
+  const list = make('ul', { class: 'proof' }, ...proof.map((p) => make('li', { lang: 'en', dir: 'ltr' },
+    `“${p.text}” `, make('span', { class: 'from' }, p.from.name + (p.from.period ? `, ${p.from.period}` : '')))));
+  const extra = [...list.children].slice(proof.length > 2 || innerHeight < 720 ? 1 : 2);
+  const button = make('button', { type: 'button', class: extra.length ? 'more' : 'more spare' }); // spare: only needed when the proof is folded
+  const show = (open) => {
+    extra.forEach((item) => { item.hidden = !open; });
+    button.textContent = open ? t.less : t.more(proof.length);
+    button.setAttribute('aria-expanded', open);
+    if (open) list.before(button);
+    else list.after(button);
+    $('answer').classList.toggle('only-proof', open); // on a wide screen the proofs take the place of the answer
+    button.onclick = () => { show(!open); fit(); button.focus(); };
+  };
+  show(false);
+  return [list, button];
+}
+
+function answerParts({ question, reply }, fresh) {
+  const t = TEXT[lang];
+  const parts = [make('p', { class: 'asked', dir: 'auto' }, question)];
+  if (reply.kind === 'slow') return [...parts, make('p', { class: 'said' }, t.slow)];
+  if (reply.kind === 'resting') return [...parts, make('p', { class: 'said' }, t.resting, ' ', make('a', { href: `/facts?lang=${lang}` }, t.facts))];
+  return [...parts, say(reply.answer, fresh), ...sourceLinks(reply.proof), ...proofList(reply.proof)];
+}
+
+function thinking() {
+  const mark = make('span', { class: 'thinking', role: 'img', 'aria-label': TEXT[lang].thinking });
+  mark.innerHTML = '<svg viewBox="0 0 66 18" width="110" height="30" aria-hidden="true"><path d="M3 3l12 12M3 15L15 3"/><path d="M27 3l12 12M27 15L39 3"/><path d="M51 3l12 12M51 15L63 3"/></svg>';
+  return mark;
+}
+
+// On a wide screen nothing scrolls: the answer gets the largest text that fits.
+function fit() {
+  const talk = $('talk');
+  const long = (document.querySelector('.said')?.textContent.length || 0) > 190;
+  const answer = $('answer');
+  const largest = () => {
+    const sizes = narrow.matches ? [long ? 20 : 24] : [56, 50, 46, 42, 38, 35, 32, 29, 26, 23, 21, 19];
+    return sizes.find((size) => {
+      talk.style.setProperty('--say', `${size}px`);
+      return narrow.matches || answer.scrollHeight <= answer.clientHeight + 1;
+    });
+  };
+  // If the proof would make the answer small, it folds behind its button.
+  answer.classList.remove('tight');
+  if ((largest() || 0) < 32 && !narrow.matches) {
+    answer.classList.add('tight');
+    largest();
+  }
+}
+
+function draw(fresh = false) {
+  const t = TEXT[lang];
+  document.documentElement.lang = lang;
+  document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
+  document.title = t.title;
+  document.querySelectorAll('[data-t]').forEach((e) => { e.textContent = t[e.dataset.t]; });
+  $('question').placeholder = t.hint;
+  $('question').dir = $('question').value ? 'auto' : document.documentElement.dir;
+  $('question').setAttribute('aria-label', t.label);
+  $('cloth').setAttribute('aria-label', t.cloth);
+  $('facts').href = `/facts?lang=${lang}`;
+  $('other').lang = lang === 'ar' ? 'en' : 'ar';
+
+  const left = PER_CLOTH - (cloth.count % PER_CLOTH);
+  $('progress').textContent = cloth.count && left === PER_CLOTH ? t.finished : t.progress(left);
+
+  $('answer').classList.remove('only-proof');
+  if (busy) $('answer').replaceChildren(make('p', { class: 'said waiting', dir: 'auto' }, busy.question), thinking());
+  else if (shown < 0) $('answer').replaceChildren(make('p', { class: 'said' }, t.hello), make('p', { class: 'promise' }, t.promise));
+  else $('answer').replaceChildren(...answerParts(turns[shown], fresh));
+  $('answer').scrollTop = 0;
+
+  $('turns').hidden = Boolean(busy) || turns.length < 2;
+  $('position').textContent = t.of(shown + 1, turns.length);
+  $('earlier').disabled = shown <= 0;
+  $('later').disabled = shown >= turns.length - 1;
+  $('send').disabled = Boolean(busy);
+
+  const buttons = ideas.map((i) => {
+    const button = make('button', { type: 'button' }, QUESTIONS[i][lang]);
+    button.onclick = () => ask(QUESTIONS[i][lang], i);
+    return button;
+  });
+  const rest = QUESTIONS.map((_, i) => i).filter((i) => !ideas.includes(i) && !turns.some((turn) => turn.idea === i));
+  if (rest.length) {
+    const surprise = make('button', { type: 'button', class: 'surprise' }, t.surprise);
+    surprise.onclick = () => { const i = rest[Math.floor(Math.random() * rest.length)]; ask(QUESTIONS[i][lang], i); };
+    buttons.push(surprise);
+  }
+  buttons.forEach((button) => { button.disabled = Boolean(busy); });
+  $('ideas').replaceChildren(...buttons);
+  $('ideas').scrollLeft = 0;
+  fit();
+}
+
+async function ask(text, idea) {
+  const question = text.trim();
+  if (!question || busy) return;
+  const mine = round;
+  busy = { question, idea };
+  $('question').value = '';
+  cloth.wait();
+  draw();
+  scrollTo({ top: 0, behavior: calm.matches ? 'auto' : 'smooth' }); // watch the needle while waiting
+
+  let reply;
+  try {
+    const response = await fetch('/api/ask', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ question, earlier: turns.slice(-3).map((turn) => turn.question) }),
+      signal: AbortSignal.timeout(30000),
+    });
+    reply = await response.json();
+    if (!['answer', 'unknown', 'private', 'hello', 'slow', 'resting'].includes(reply.kind)) throw new Error('unexpected reply');
+  } catch {
+    reply = { kind: 'resting' };
+  }
+  if (mine !== round) return;
+
+  if (reply.kind === 'answer') cloth.answer(true);
+  else if (reply.kind === 'unknown') cloth.answer(false);
+  else cloth.rest();
+  turns.push({ question, idea, reply });
+  shown = turns.length - 1;
+  busy = null;
+  const ids = (turn) => (turn.reply.proof || []).map((p) => p.id);
+  // A wide answer names many things in passing. They still deserve their own question.
+  const seen = new Set(turns.filter((turn) => ids(turn).length <= 3).flatMap(ids));
+  ideas = suggest(new Set(turns.map((turn) => turn.idea)), seen, ids(turns[shown]));
+  draw(true);
+  showAnswer();
+}
+
+// On a phone the answer can sit behind the question box. Bring it up, but leave it when it is already in view.
+function showAnswer() {
+  if (!narrow.matches) return;
+  const box = $('talk').getBoundingClientRect();
+  const free = $('form').getBoundingClientRect().top;
+  if (Math.min(box.bottom, free) - box.top < Math.min(box.height, 170)) {
+    scrollBy({ top: Math.min(box.top - 12, box.bottom - free + 12), behavior: calm.matches ? 'auto' : 'smooth' });
+  }
+}
+
+$('form').onsubmit = (event) => { event.preventDefault(); ask($('question').value); };
+// An empty box follows the page, a written question follows its own language.
+$('question').oninput = () => { $('question').dir = $('question').value ? 'auto' : document.documentElement.dir; };
+$('earlier').onclick = () => { shown -= 1; draw(); };
+$('later').onclick = () => { shown += 1; draw(); };
+$('again').onclick = () => {
+  round += 1;
+  turns = [];
+  shown = -1;
+  busy = null;
+  ideas = suggest(new Set(), new Set(), []);
+  cloth.restart();
+  draw();
+};
+$('other').onclick = () => {
+  lang = lang === 'ar' ? 'en' : 'ar';
+  history.replaceState(null, '', `?lang=${lang}`);
+  draw();
+};
+addEventListener('resize', fit);
+document.fonts.ready.then(fit);
+draw();
+</script>
 </head>
 <body class="chat">
 <header>

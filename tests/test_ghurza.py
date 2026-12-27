@@ -135,3 +135,8 @@ def test_around_never_becomes_over():
 def test_only_the_unproven_sentence_is_left_out():
     out = checked(reply("He leads junior developers. He has 12 awards.", ["ets-5"]), "en")
     assert out["kind"] == "answer" and out["answer"] == "He leads junior developers."
+
+
+def test_a_very_long_answer_stops_at_a_whole_sentence():
+    out = checked(reply("He leads and mentors junior developers in his current job. " * 20, ["ets-5"]), "en")
+    assert len(out["answer"]) <= ghurza.LONGEST and out["answer"].endswith("job.")
