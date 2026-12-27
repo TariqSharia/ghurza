@@ -12,8 +12,7 @@ from ghurza import MAX_QUESTION, checked, cv, fixed, greeting, language, message
 
 MODELS = {"en": "@cf/zai-org/glm-4.7-flash", "ar": "@cf/google/gemma-4-26b-a4b-it"}
 BACKUP = MODELS["en"]
-AGAIN = (0, 3.5, 7)  # seconds: most answers take about one, a few take ten or more, so ask again
-PATIENCE = 20
+WAITS = (3.5, 3.5, 12)  # seconds after each try: most answers take about one, a few take ten or more
 
 app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
 Default = asgi.entrypoint(app)
@@ -29,24 +28,23 @@ async def ask_model(env, model: str, chat: list[dict]):
 
 
 async def first_reply(env, lang: str, chat: list[dict]):
-    """Ask once. If that is slow or fails, ask again and take the reply that comes first."""
-    loop = asyncio.get_running_loop()
-    started, asked, error, tries = loop.time(), 0, None, set()
-    while loop.time() - started < PATIENCE:
-        due = started + AGAIN[asked] if asked < len(AGAIN) else started + PATIENCE
-        if asked < len(AGAIN) and (loop.time() >= due or not tries):
-            tries.add(asyncio.ensure_future(ask_model(env, BACKUP if asked else MODELS[lang], chat)))
-            asked += 1
-            continue
-        if not tries:
-            break
-        done, tries = await asyncio.wait(tries, timeout=max(0, due - loop.time()), return_when=asyncio.FIRST_COMPLETED)
-        for task in done:
-            if task.exception() is None and task.result():
-                for other in tries:
-                    other.cancel()
-                return task.result()
-            error = task.exception() or error
+    """Ask once. If that is slow or fails, ask again and take the reply that comes first.
+
+    Do not compare clock times here: Cloudflare stops the clock while code runs, so such a loop can spin forever.
+    """
+    error, tries = None, set()
+    for number, pause in enumerate(WAITS):
+        tries.add(asyncio.ensure_future(ask_model(env, BACKUP if number else MODELS[lang], chat)))
+        while tries:
+            done, tries = await asyncio.wait(tries, timeout=pause, return_when=asyncio.FIRST_COMPLETED)
+            for task in done:
+                if task.exception() is None and task.result():
+                    for other in tries:
+                        other.cancel()
+                    return task.result()
+                error = task.exception() or error
+            if not done or number < len(WAITS) - 1:
+                break  # too slow, or failed: ask again
     for task in tries:
         task.cancel()
     raise error or TimeoutError("no usable reply")

@@ -86,7 +86,7 @@ def test_a_failed_model_gets_a_second_try():
 
 
 def test_a_slow_model_gets_a_second_try(monkeypatch):
-    monkeypatch.setattr(main, "AGAIN", (0, 0.01))
+    monkeypatch.setattr(main, "WAITS", (0.01, 1))
 
     class Slow(Env):
         async def run(self, model, options):
@@ -96,3 +96,16 @@ def test_a_slow_model_gets_a_second_try(monkeypatch):
             return {"response": '{"kind":"answer","answer":"Yes.","facts":["ets-5"]}'}
 
     assert post(Slow(), question="Has he led developers?").json()["kind"] == "answer"
+
+
+def test_a_model_that_never_answers_ends_in_a_calm_message(monkeypatch):
+    monkeypatch.setattr(main, "WAITS", (0.01, 0.01, 0.02))
+
+    class Silent(Env):
+        async def run(self, model, options):
+            self.asked.append(model)
+            await main.asyncio.sleep(5)
+
+    env = Silent()
+    assert post(env, question="Has he led developers?").json()["kind"] == "resting"
+    assert len(env.asked) == 3
