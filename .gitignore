@@ -6,4 +6,3 @@ __pycache__/
 .wrangler/
 .dev.vars
 AGENTS.md
-CLAUDE.md
