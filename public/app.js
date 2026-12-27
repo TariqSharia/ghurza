@@ -10,7 +10,7 @@ const TEXT = {
     promise: 'I show the proof with every answer, and each one adds to the tatreez.',
     label: 'Your question', hint: 'Ask in your own words', ask: 'Ask', again: 'Start again', other: 'العربية', surprise: 'Surprise me',
     earlier: 'Earlier', later: 'Later', of: (a, b) => `${a} of ${b}`,
-    open: 'Open', code: 'Code', more: (n) => `${n} more ${n === 1 ? 'proof' : 'proofs'}`, less: 'Back to the answer', thinking: 'Ghurza is answering',
+    open: 'Open', code: 'Code', more: (n) => (n === 1 ? 'Show the proof' : `All ${n} proofs`), less: 'Back to the answer', thinking: 'Ghurza is answering',
     slow: 'That was many questions in one minute. Please wait a little and ask again.',
     resting: 'I cannot answer right now. Everything I know about Tariq is on one page:', facts: 'All facts',
     progress: (left) => (left === PER_CLOTH ? 'Six questions finish a cloth' : left === 1 ? 'One more question finishes this cloth' : `${left} more questions finish this cloth`),
@@ -24,7 +24,7 @@ const TEXT = {
     promise: 'أعرض الدليل مع كل إجابة، وكل إجابة تضيف إلى التطريز.',
     label: 'سؤالكم', hint: 'اسألوا بكلماتكم', ask: 'إرسال', again: 'من البداية', other: 'English', surprise: 'فاجئيني',
     earlier: 'السابق', later: 'التالي', of: (a, b) => `${a} من ${b}`,
-    open: 'فتح', code: 'الشيفرة', more: (n) => (n === 1 ? 'دليل آخر' : n === 2 ? 'دليلان آخران' : `${n} أدلة أخرى`), less: 'العودة إلى الإجابة', thinking: 'غرزة تجيب الآن',
+    open: 'فتح', code: 'الشيفرة', more: (n) => (n === 1 ? 'عرض الدليل' : `كل الأدلة (${n})`), less: 'العودة إلى الإجابة', thinking: 'غرزة تجيب الآن',
     slow: 'وصلت أسئلة كثيرة في دقيقة واحدة. يُرجى الانتظار قليلًا ثم السؤال من جديد.',
     resting: 'لا أستطيع الإجابة الآن. كل ما أعرفه عن طارق موجود في صفحة واحدة:', facts: 'كل المعلومات',
     progress: (left) => (left === PER_CLOTH ? 'ستة أسئلة تُكمل القطعة' : left === 1 ? 'سؤال واحد يُكمل القطعة' : left === 2 ? 'سؤالان يُكملان القطعة' : `${left} أسئلة تُكمل القطعة`),
@@ -44,8 +44,7 @@ let shown = -1;
 let busy = null;
 let ideas = suggest(new Set(), new Set(), []);
 let round = 0; // "Start again" makes a late answer from before it count for nothing
-document.body.classList.add('greeting');
-const cloth = new Cloth($('cloth'), () => document.body.classList.remove('greeting'));
+const cloth = new Cloth($('cloth'));
 
 function make(tag, attributes = {}, ...children) {
   const element = document.createElement(tag);
@@ -86,11 +85,10 @@ function proofList(proof) {
   const list = make('ul', { class: 'proof' }, ...proof.map((p) => make('li', { lang: 'en', dir: 'ltr' },
     `“${p.text}” `, make('span', { class: 'from' }, p.from.name + (p.from.period ? `, ${p.from.period}` : '')))));
   const extra = [...list.children].slice(proof.length > 2 || innerHeight < 720 ? 1 : 2);
-  if (!extra.length) return [list];
-  const button = make('button', { type: 'button', class: 'more' });
+  const button = make('button', { type: 'button', class: extra.length ? 'more' : 'more spare' }); // spare: only needed when the proof is folded
   const show = (open) => {
     extra.forEach((item) => { item.hidden = !open; });
-    button.textContent = open ? t.less : t.more(extra.length);
+    button.textContent = open ? t.less : t.more(proof.length);
     button.setAttribute('aria-expanded', open);
     if (open) list.before(button);
     else list.after(button);
@@ -119,10 +117,19 @@ function thinking() {
 function fit() {
   const talk = $('talk');
   const long = (document.querySelector('.said')?.textContent.length || 0) > 190;
-  const sizes = narrow.matches ? [long ? 20 : 24] : [42, 38, 34, 31, 28, 25, 22, 20];
-  for (const size of sizes) {
-    talk.style.setProperty('--say', `${size}px`);
-    if (narrow.matches || $('answer').scrollHeight <= $('answer').clientHeight + 1) break;
+  const answer = $('answer');
+  const largest = () => {
+    const sizes = narrow.matches ? [long ? 20 : 24] : [46, 42, 38, 35, 32, 29, 26, 23, 21];
+    return sizes.find((size) => {
+      talk.style.setProperty('--say', `${size}px`);
+      return narrow.matches || answer.scrollHeight <= answer.clientHeight + 1;
+    });
+  };
+  // If the proof would make the answer small, it folds behind its button.
+  answer.classList.remove('tight');
+  if ((largest() || 0) < 32 && !narrow.matches) {
+    answer.classList.add('tight');
+    largest();
   }
 }
 
@@ -231,7 +238,6 @@ $('again').onclick = () => {
   shown = -1;
   busy = null;
   ideas = suggest(new Set(), new Set(), []);
-  document.body.classList.add('greeting');
   cloth.restart();
   draw();
 };
