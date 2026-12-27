@@ -58,3 +58,41 @@ def test_bad_input_is_refused():
 
 def test_plain_facts():
     assert len(TestClient(main.app).get("/api/facts").json()["facts"]) == 33
+
+
+def test_thanks_and_greetings_never_reach_the_model():
+    env = Env()
+    for text in ("Hello!", "Thank you so much", "شكرًا لك", "السلام عليكم"):
+        assert post(env, question=text).json()["kind"] == "hello"
+    assert env.asked == []
+
+
+def test_a_greeting_with_a_question_is_a_question():
+    env = Env({"kind": "answer", "answer": "Yes.", "facts": ["ets-5"]})
+    assert post(env, question="Hello, has he led developers?").json()["kind"] == "answer"
+
+
+def test_a_failed_model_gets_a_second_try():
+    class Flaky(Env):
+        async def run(self, model, options):
+            self.asked.append(model)
+            if len(self.asked) == 1:
+                raise RuntimeError("busy")
+            return {"response": '{"kind":"answer","answer":"نعم.","facts":["ets-5"]}'}
+
+    env = Flaky()
+    assert post(env, question="هل قاد مطوّرين؟").json()["kind"] == "answer"
+    assert env.asked == [main.MODELS["ar"], main.BACKUP]
+
+
+def test_a_slow_model_gets_a_second_try(monkeypatch):
+    monkeypatch.setattr(main, "SECOND_TRY", 0.01)
+
+    class Slow(Env):
+        async def run(self, model, options):
+            self.asked.append(model)
+            if len(self.asked) == 1:
+                await main.asyncio.sleep(5)
+            return {"response": '{"kind":"answer","answer":"Yes.","facts":["ets-5"]}'}
+
+    assert post(Slow(), question="Has he led developers?").json()["kind"] == "answer"

@@ -8,10 +8,12 @@ from pydantic import BaseModel, Field
 from workers import asgi
 
 from facts import FACTS, UPDATED
-from ghurza import MAX_QUESTION, checked, fixed, language, messages, private_question, proof, read_reply
+from ghurza import MAX_QUESTION, checked, fixed, greeting, language, messages, private_question, proof, read_reply
 
-MODEL = "@cf/zai-org/glm-4.7-flash"
-PATIENCE = 20  # seconds
+MODELS = {"en": "@cf/zai-org/glm-4.7-flash", "ar": "@cf/google/gemma-4-26b-a4b-it"}
+BACKUP = MODELS["en"]
+SECOND_TRY = 3.5  # seconds: most answers take about one, a few take ten or more
+PATIENCE = 20
 
 app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
 Default = asgi.entrypoint(app)
@@ -19,6 +21,35 @@ Default = asgi.entrypoint(app)
 
 def allowed(result) -> bool:
     return result["success"] if isinstance(result, dict) else result.success
+
+
+async def ask_model(env, model: str, chat: list[dict]):
+    options = {"messages": chat, "max_tokens": 400, "temperature": 0, "chat_template_kwargs": {"enable_thinking": False}}
+    return read_reply(await env.AI.run(model, options))
+
+
+async def first_reply(env, lang: str, chat: list[dict]):
+    """Ask once. If that is slow or fails, ask a second time and take the reply that comes first."""
+    tries = {asyncio.ensure_future(ask_model(env, MODELS[lang], chat))}
+    error, second = None, False
+    until = asyncio.get_event_loop().time() + PATIENCE
+    while tries:
+        left = until - asyncio.get_event_loop().time()
+        if left <= 0:
+            break
+        done, tries = await asyncio.wait(tries, timeout=left if second else SECOND_TRY, return_when=asyncio.FIRST_COMPLETED)
+        for task in done:
+            if task.exception() is None and task.result():
+                for other in tries:
+                    other.cancel()
+                return task.result()
+            error = task.exception() or error
+        if not second:
+            second = True
+            tries = {*tries, asyncio.ensure_future(ask_model(env, BACKUP, chat))}
+    for task in tries:
+        task.cancel()
+    raise error or TimeoutError("no usable reply")
 
 
 class Ask(BaseModel):
@@ -38,23 +69,14 @@ async def ask(body: Ask, request: Request):
         return JSONResponse({"kind": "slow", "lang": lang}, status_code=429)
     if private_question(question):
         return fixed("private", lang)
+    if greeting(question):
+        return fixed("hello", lang)
     try:
-        result = await asyncio.wait_for(
-            env.AI.run(
-                MODEL,
-                {
-                    "messages": messages(question, body.earlier),
-                    "max_tokens": 400,
-                    "temperature": 0,
-                    "chat_template_kwargs": {"enable_thinking": False},
-                },
-            ),
-            PATIENCE,
-        )
+        reply = await first_reply(env, lang, messages(question, body.earlier))
     except Exception as error:  # the daily free limit, a busy model or no answer in time: the page shows the plain facts
         print("model:", type(error).__name__, str(error)[:200])  # never the question
         return JSONResponse({"kind": "resting", "lang": lang}, status_code=503)
-    return checked(read_reply(result), lang)
+    return checked(reply, lang)
 
 
 @app.get("/api/facts")
