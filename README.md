@@ -21,7 +21,7 @@ pip install fastapi pytest httpx
 python -m pytest -q
 ```
 
-`tests/questions.json` holds 32 questions in English and Arabic. The Score workflow asks them on the live page and counts the right answers.
+`tests/questions.json` holds 40 questions in English and Arabic. The Score workflow asks them on the live page and counts the right answers.
 
 The font is Readex Pro (SIL Open Font License, see `public/fonts/LICENSE.txt`).
 

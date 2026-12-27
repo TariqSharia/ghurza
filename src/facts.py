@@ -3,7 +3,7 @@
 To change what it knows, change this file. Nothing private belongs here: the page is public.
 """
 
-UPDATED = "2026-12-26"
+UPDATED = "2026-12-27"
 EMAIL = "t.sharia2000@gmail.com"
 
 # Where a fact comes from: name, period and links shown under an answer.
@@ -17,6 +17,7 @@ SOURCES = {
     "namliyeh": {"name": "Namliyeh", "period": "Oct 2026 to present", "live": "https://namliyeh.pages.dev/demo?lang=en", "code": "https://github.com/TariqSharia/namliyeh"},
     "jobsift": {"name": "jobsift", "period": "Oct 2026 to present", "code": "https://github.com/TariqSharia/jobsift"},
     "tfr": {"name": "Future Rize website", "period": "2020 to present", "live": "https://future-rize.com"},
+    "ghurza": {"name": "Ghurza (this bot)", "period": "Dec 2026", "code": "https://github.com/TariqSharia/ghurza"},
     "education": {"name": "Education and certificates"},
 }
 
@@ -50,6 +51,8 @@ FACTS = [
     ("nam-2", "namliyeh", "Covers stock, shopping lists, expenses, barcode scanning, meal planning and expiry reminders."),
     ("job-1", "jobsift", "Python pipeline that reads about 2,000 job posts per run from more than ten sources, several times a day; filters, scores and removes duplicates, then sends the best matches to Telegram. Covered by automated tests."),
     ("tfr-1", "tfr", "Built and maintained a consulting firm's website for over five years as sole developer, through three rebuilds from static pages to Laravel, including requirements, hosting and maintenance."),
+    ("ghz-1", "ghurza", "This bot. It answers questions about his work in English and Arabic and shows the proof for each answer. Built with Python, FastAPI and an AI model on Cloudflare Workers."),
+    ("ghz-2", "ghurza", "Every answer is checked in code before it is shown: the facts must exist, and the numbers and tool names must be in them. Covered by automated tests."),
     ("edu-1", "education", "BSc Computer Science, Birzeit University, 2022."),
     ("edu-2", "education", "Appian Senior Developer (2026) and Appian Associate Developer (2023)."),
     ("edu-3", "education", "Udacity Nanodegrees: Full-Stack JavaScript Developer (2026) and Generative AI (2026)."),

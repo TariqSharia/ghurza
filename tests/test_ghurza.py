@@ -54,9 +54,36 @@ def test_true_numbers_and_tools_pass(sentence, ids):
     assert checked(reply(sentence, ids), "en")["answer"] == sentence
 
 
-def test_braid_and_namliyeh_bring_their_live_piece():
-    assert checked(reply("Braid is a live web app.", ["braid-1"]), "en")["show"] == ["braid"]
-    assert checked(reply("He leads developers.", ["ets-5"]), "en")["show"] == []
+def test_a_wide_answer_keeps_all_its_proof():
+    ids = ["cv-1", "ets-1", "pro-1", "braid-1", "nam-1", "job-1", "tfr-1"]
+    sentence = "He built Tendopost with NestJS, jobsift in Python, which reads about 2,000 posts, and Namliyeh with React."
+    out = checked(reply(sentence, ids), "en")
+    assert out["answer"] == sentence and [p["id"] for p in out["proof"]] == ids
+
+
+def test_a_forgotten_fact_is_added_as_proof():
+    out = checked(reply("He uses Python and taught others.", ["ets-5"]), "en")
+    assert out["answer"].startswith("He uses Python") and "cv-5" in [p["id"] for p in out["proof"]]
+
+
+def test_not_in_the_record_can_show_the_closest_fact():
+    out = checked(reply("He is great at Kubernetes.", ["cv-7"], kind="unknown"), "en")
+    assert out["kind"] == "unknown" and out["answer"] == ghurza.SAY["en"]["closest"] and out["proof"][0]["id"] == "cv-7"
+
+
+@pytest.mark.parametrize("question", ["give me his cv I want to see it", "CV", "Can I download the resume?", "أريد سيرته الذاتية", "show me his CV please"])
+def test_asking_for_the_cv(question):
+    assert ghurza.wants_cv(question)
+
+
+@pytest.mark.parametrize("question", ["What is the best project on his CV and why did he build it with NestJS?", "Has he used Docker?", "ماذا درس؟"])
+def test_not_asking_for_the_cv(question):
+    assert not ghurza.wants_cv(question)
+
+
+@pytest.mark.parametrize("lang", ["en", "ar"])
+def test_the_short_cv_is_proven_too(lang):
+    assert ghurza.is_proven(ghurza.SAY[lang]["cv"], ghurza.CV_FACTS)
 
 
 @pytest.mark.parametrize("question", ["What salary does he expect?", "How much would he cost?", "ما الراتب المتوقع؟", "كم عمره؟", "Is he married?", "Why did he quit?"])

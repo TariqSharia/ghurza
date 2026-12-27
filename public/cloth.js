@@ -1,8 +1,7 @@
 // The embroidery. Every motif is a small grid drawn by hand here: '#' is one cross stitch.
-// One question adds one motif and a piece of the border, about 35 stitches. Six questions finish a cloth.
+// One question adds one motif and a piece of the border, about 40 stitches. Six questions finish a cloth.
+// On a wide screen it frames the answer and a large center piece lies behind the text. On a phone it is a picture above it.
 
-const COLS = 35;
-const ROWS = 27;
 export const PER_CLOTH = 6;
 
 const SMALL = {
@@ -28,80 +27,131 @@ export const CLOTHS = [
 
 // Sewing order: left to right, then right to left on the next row, so the needle never jumps far.
 const snake = (cells) => cells.sort((a, b) => a.y - b.y || (a.y % 2 ? b.x - a.x : a.x - b.x));
-const mirror = (cells) => snake(cells.map((c) => ({ ...c, x: COLS - 1 - c.x })));
+const mirror = (cells, cols) => snake(cells.map((c) => ({ ...c, x: cols - 1 - c.x })));
 
-function place(rows, left, top, color) {
+function place(rows, left, top, color, scale = 1) {
   const cells = [];
-  rows.forEach((row, y) => [...row].forEach((mark, x) => mark === '#' && cells.push({ x: left + x, y: top + y, color })));
-  return snake(cells);
+  rows.forEach((row, y) => [...row].forEach((mark, x) => mark === '#' && cells.push({ x, y, color })));
+  return snake(cells).map((c) => ({ ...c, x: left + c.x * scale, y: top + c.y * scale, scale }));
 }
 
-function plan(cloth) {
+// How many stitches fit. The border has one cross every `step` places, so sizes are a multiple of it, plus one.
+function measure(width, height, wide) {
+  if (!wide) return { cols: 35, rows: 27, step: 2, tops: [2, 10, 18], scale: 1, unit: width / 35, shift: 0 };
+  const unit = height / 31;
+  const cols = Math.max(43, Math.floor((width / unit - 1) / 3) * 3 + 1);
+  return { cols, rows: 31, step: 3, tops: [2, 12, 22], scale: 2, unit, shift: (width - cols * unit) / 2 };
+}
+
+function plan(cloth, { cols, rows, step, tops, scale }) {
   const large = LARGE[cloth.center];
-  const center = place(large, Math.floor((COLS - large[0].length) / 2), Math.floor((ROWS - large.length) / 2), cloth.main);
+  const center = place(large, Math.floor((cols - large[0].length * scale) / 2), Math.floor((rows - large.length * scale) / 2), cloth.main, scale);
 
   const frame = [];
-  for (let x = 0; x < COLS / 2; x += 2) frame.push({ x, y: 0 }, { x, y: ROWS - 1 });
-  for (let y = 2; y < ROWS - 2; y += 2) frame.push({ x: 0, y });
+  for (let x = 0; x < cols / 2; x += step) frame.push({ x, y: 0 }, { x, y: rows - 1 });
+  for (let y = step; y < rows - 1; y += step) frame.push({ x: 0, y });
 
   const parts = [];
   cloth.side.forEach((name, row) => {
-    const motif = place(SMALL[name], 2, 2 + row * 8, row === 1 ? cloth.second : cloth.main);
-    const edge = snake(frame.filter((c) => Math.min(2, Math.floor(c.y / 9)) === row).map((c) => ({ ...c, color: cloth.second })));
-    parts.push({ motif, edge }, { motif: name === 'bird' ? place(SMALL.bird.map((r) => [...r].reverse().join('')), 26, 2 + row * 8, motif[0].color) : mirror(motif), edge: mirror(edge) });
+    const color = row === 1 ? cloth.second : cloth.main;
+    const motif = place(SMALL[name], 2, tops[row], color);
+    const edge = snake(frame.filter((c) => Math.min(2, Math.floor(c.y / (rows / 3))) === row).map((c) => ({ ...c, color: cloth.second })));
+    parts.push({ motif, edge }, { motif: mirror(motif, cols), edge: mirror(edge, cols) });
   });
   return { center, parts };
 }
 
 export class Cloth {
-  constructor(holder) {
+  constructor(holder, onGreeted) {
     this.holder = holder;
-    [this.fabric, this.front] = holder.querySelectorAll('canvas');
+    this.onGreeted = onGreeted;
+    [this.back, this.fabric, this.front] = holder.querySelectorAll('canvas');
     this.still = matchMedia('(prefers-reduced-motion: reduce)');
+    this.narrow = matchMedia('(max-width: 860px)');
     this.frame = this.frame.bind(this);
-    new ResizeObserver(() => this.redraw()).observe(holder);
     this.restart();
+    new ResizeObserver(() => this.resize()).observe(holder);
   }
 
   // The needle stitches the center piece as a greeting.
   restart() {
     this.count = 0;
     this.open(0);
-    this.sew(this.plan.center, 2600);
+    this.greeting = true;
+    this.sew(this.plan.center, 1900);
   }
 
   open(number) {
     this.number = number;
-    this.plan = plan(CLOTHS[number % CLOTHS.length]);
-    this.done = [];
+    this.answers = []; // per question on this cloth: true = stitches, false = holes
+    this.edged = false; // the border of the current question is sewn already
     this.queue = [];
     this.last = null;
     this.tip = null;
     this.waiting = false;
-    this.redraw();
+    this.layout();
     document.documentElement.style.setProperty('--ground', CLOTHS[number % CLOTHS.length].ground);
+  }
+
+  layout() {
+    this.seenSize = `${this.holder.clientWidth} ${this.holder.clientHeight}`;
+    this.size = measure(this.holder.clientWidth, this.holder.clientHeight, !this.narrow.matches);
+    this.plan = plan(CLOTHS[this.number % CLOTHS.length], this.size);
+    this.holder.style.setProperty('--unit', `${this.size.unit}px`);
+    this.holder.parentElement.style.setProperty('--unit', `${this.size.unit}px`);
+    this.done = [];
+    this.prepare();
+  }
+
+  resize() {
+    const now = `${this.holder.clientWidth} ${this.holder.clientHeight}`;
+    if (!this.holder.clientWidth || now === this.seenSize) return;
+    const greeting = this.greeting;
+    this.finish();
+    const { answers, edged } = this;
+    this.layout();
+    this.add(this.plan.center);
+    answers.forEach((proven, i) => this.add([...this.plan.parts[i].edge, ...this.result(i, proven)]));
+    if (edged) this.add(this.plan.parts[answers.length].edge);
+    this.tip = null;
+    this.needle(0);
+    if (greeting) this.greeted();
+  }
+
+  greeted() {
+    if (!this.greeting) return;
+    this.greeting = false;
+    this.onGreeted();
+  }
+
+  result(i, proven) {
+    const { motif } = this.plan.parts[i];
+    return proven ? motif : motif.map((c) => ({ ...c, hole: true }));
   }
 
   // A question was sent. The needle sews a little of the border, slowly, until the answer comes.
   wait() {
+    this.finish();
     const number = Math.floor(this.count / PER_CLOTH);
     if (number !== this.number) {
       this.open(number);
       this.add(this.plan.center);
     }
-    this.finish();
     this.waiting = true;
-    const part = this.plan.parts[this.count % PER_CLOTH];
-    this.sew(part.edge.filter((c) => !this.done.includes(c)), 3500);
+    const { edge } = this.plan.parts[this.answers.length];
+    this.sew(this.edged ? [] : edge, 3000);
+    this.edged = true;
   }
 
   // Proven answers become stitches. Without proof the needle leaves holes.
   answer(proven) {
     this.waiting = false;
-    const part = this.plan.parts[this.count % PER_CLOTH];
     this.finish();
+    const cells = this.result(this.answers.length, proven);
+    this.answers.push(proven);
+    this.edged = false;
     this.count += 1;
-    this.sew(proven ? part.motif : part.motif.map((c) => ({ ...c, hole: true })), 1700);
+    this.sew(cells, 1700);
   }
 
   // Greetings, private questions and errors add nothing.
@@ -121,9 +171,8 @@ export class Cloth {
   }
 
   add(cells) {
-    const g = this.fabric.getContext('2d');
     for (const cell of cells) {
-      this.stitch(g, cell);
+      this.stitch((this.plan.center.includes(cell) ? this.back : this.fabric).getContext('2d'), cell);
       this.done.push(cell);
       this.last = cell;
     }
@@ -134,6 +183,7 @@ export class Cloth {
     this.queue = [];
     if (this.last && this.still.matches) this.tip = this.middle(this.last);
     this.needle(0);
+    this.greeted();
   }
 
   frame(now) {
@@ -144,6 +194,7 @@ export class Cloth {
       this.add([this.queue.shift()]);
       this.owed -= 1;
     }
+    if (!this.queue.length) this.greeted();
     const goal = this.middle(this.queue[0] || this.last);
     this.tip ??= goal;
     const pull = 1 - 0.82 ** (passed / 16);
@@ -155,33 +206,32 @@ export class Cloth {
   }
 
   middle(cell) {
-    return cell ? [cell.x + 0.5, cell.y + 0.5] : [COLS / 2, ROWS / 2];
+    const half = (cell?.scale || 1) / 2;
+    return cell ? [cell.x + half, cell.y + half] : [this.size.cols / 2, this.size.rows / 2];
   }
 
-  redraw() {
-    const width = this.holder.clientWidth;
-    if (!width) return;
-    this.unit = width / COLS;
+  // Empty cloth: every place that can get a stitch is a small dot.
+  prepare() {
+    const { unit, shift } = this.size;
     const sharp = Math.min(3, devicePixelRatio || 1);
-    for (const canvas of [this.fabric, this.front]) {
-      canvas.width = Math.round(width * sharp);
-      canvas.height = Math.round(this.unit * ROWS * sharp);
-      canvas.getContext('2d').setTransform(sharp, 0, 0, sharp, 0, 0);
+    for (const canvas of [this.back, this.fabric, this.front]) {
+      canvas.width = Math.round(this.holder.clientWidth * sharp);
+      canvas.height = Math.round(this.holder.clientHeight * sharp);
+      canvas.getContext('2d').setTransform(sharp, 0, 0, sharp, shift * sharp, 0);
     }
     const g = this.fabric.getContext('2d');
-    g.fillStyle = 'rgba(255,255,255,.32)';
-    for (const cell of [this.plan.center, ...this.plan.parts.flatMap((p) => [p.motif, p.edge])].flat()) {
+    g.fillStyle = 'rgba(255,255,255,.34)';
+    for (const cell of this.plan.parts.flatMap((p) => [...p.motif, ...p.edge])) {
       g.beginPath();
-      g.arc((cell.x + 0.5) * this.unit, (cell.y + 0.5) * this.unit, Math.max(0.9, this.unit * 0.075), 0, 7);
+      g.arc((cell.x + 0.5) * unit, (cell.y + 0.5) * unit, Math.max(0.9, unit * 0.075), 0, 7);
       g.fill();
     }
-    this.done.forEach((cell) => this.stitch(g, cell));
-    this.needle(0);
   }
 
   stitch(g, cell) {
-    const size = this.unit;
-    const [x, y, gap] = [cell.x * size, cell.y * size, size * 0.16];
+    const { unit } = this.size;
+    const size = unit * (cell.scale || 1);
+    const [x, y, gap] = [cell.x * unit, cell.y * unit, size * 0.16];
     g.strokeStyle = cell.color;
     g.lineCap = 'round';
     if (cell.hole) {
@@ -203,15 +253,15 @@ export class Cloth {
   // lift: 0 = the tip is in the cloth, 1 = pulled up.
   needle(lift) {
     const g = this.front.getContext('2d');
-    const u = this.unit;
-    g.clearRect(0, 0, COLS * u, ROWS * u);
+    const { unit: u, cols, rows, shift } = this.size;
+    g.clearRect(-shift, 0, this.holder.clientWidth, this.holder.clientHeight);
     if (!this.last && !this.tip) return;
     const [tx, ty] = this.tip || this.middle(this.last);
     const [lx, ly] = this.middle(this.last || this.queue[0]).map((v) => v * u);
-    const side = tx > COLS * 0.78 ? -1 : 1;
-    const up = ty > ROWS * 0.24 ? -1 : 1;
+    const side = tx > cols * 0.78 ? -1 : 1;
+    const up = ty > rows * 0.24 ? -1 : 1;
     const [ax, ay] = [0.62 * side, 0.785 * up];
-    const length = Math.max(48, u * 5.4);
+    const length = Math.max(48, Math.min(92, u * 5.4));
     const off = 3 + lift * u * 1.2;
     const [x, y] = [tx * u + ax * off, ty * u + ay * off];
     const [ex, ey] = [x + ax * length, y + ay * length];

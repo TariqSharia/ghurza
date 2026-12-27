@@ -8,7 +8,7 @@ from pydantic import BaseModel, Field
 from workers import asgi
 
 from facts import FACTS, UPDATED
-from ghurza import MAX_QUESTION, checked, fixed, greeting, language, messages, private_question, proof, read_reply
+from ghurza import MAX_QUESTION, checked, cv, fixed, greeting, language, messages, private_question, proof, read_reply, wants_cv
 
 MODELS = {"en": "@cf/zai-org/glm-4.7-flash", "ar": "@cf/google/gemma-4-26b-a4b-it"}
 BACKUP = MODELS["en"]
@@ -24,7 +24,7 @@ def allowed(result) -> bool:
 
 
 async def ask_model(env, model: str, chat: list[dict]):
-    options = {"messages": chat, "max_tokens": 400, "temperature": 0, "chat_template_kwargs": {"enable_thinking": False}}
+    options = {"messages": chat, "max_tokens": 600, "temperature": 0, "chat_template_kwargs": {"enable_thinking": False}}
     return read_reply(await env.AI.run(model, options))
 
 
@@ -71,6 +71,8 @@ async def ask(body: Ask, request: Request):
         return fixed("private", lang)
     if greeting(question):
         return fixed("hello", lang)
+    if wants_cv(question):
+        return cv(lang)
     try:
         reply = await first_reply(env, lang, messages(question, body.earlier))
     except Exception as error:  # the daily free limit, a busy model or no answer in time: the page shows the plain facts

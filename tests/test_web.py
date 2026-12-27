@@ -57,7 +57,7 @@ def test_bad_input_is_refused():
 
 
 def test_plain_facts():
-    assert len(TestClient(main.app).get("/api/facts").json()["facts"]) == 33
+    assert len(TestClient(main.app).get("/api/facts").json()["facts"]) == len(main.FACTS)
 
 
 def test_thanks_and_greetings_never_reach_the_model():
