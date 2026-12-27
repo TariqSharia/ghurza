@@ -1,5 +1,48 @@
 <!doctype html>
+<html lang="en">
+<head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Ghurza</title>
-<p>Ghurza is being built.</p>
+<title>Ghurza: ask about Tariq Sharia’s work</title>
+<meta name="description" content="Ask about the work of Tariq Sharia, software developer. Every answer comes with its proof, and a needle stitches while it answers.">
+<meta name="theme-color" content="#6f0a1d">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/style.css">
+<script type="module" src="/app.js"></script>
+</head>
+<body class="chat">
+<header>
+  <h1>Ghurza <span lang="ar">غرزة</span></h1>
+  <p id="progress" role="status"></p>
+  <nav>
+    <button type="button" id="again" data-t="again">Start again</button>
+    <button type="button" id="other" data-t="other" lang="ar">العربية</button>
+  </nav>
+</header>
+<main>
+  <div id="cloth" role="img" aria-label="The embroidery"><canvas></canvas><canvas></canvas></div>
+  <section class="card">
+    <div id="answer" aria-live="polite"><noscript>Ghurza needs JavaScript. You can write to Tariq: t.sharia2000@gmail.com</noscript></div>
+    <div id="turns" hidden>
+      <button type="button" id="earlier" data-t="earlier">Earlier</button>
+      <span id="position"></span>
+      <button type="button" id="later" data-t="later">Later</button>
+    </div>
+  </section>
+</main>
+<form id="form">
+  <div id="ideas"></div>
+  <div class="row">
+    <input id="question" maxlength="500" autocomplete="off" enterkeyhint="send" aria-label="Your question">
+    <button id="send" data-t="ask">Ask</button>
+  </div>
+</form>
+<footer>
+  <span data-t="made">Designed and built by Tariq Sharia with AI-assisted development.</span>
+  <span data-t="saved">Conversations are not saved.</span>
+  <a id="facts" href="/facts" data-t="facts">All facts</a>
+  <a href="https://github.com/TariqSharia/ghurza" data-t="code">Code</a>
+  <a href="https://www.linkedin.com/in/tariqsharia/">LinkedIn</a>
+</footer>
+</body>
+</html>

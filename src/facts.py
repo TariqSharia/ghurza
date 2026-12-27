@@ -23,7 +23,7 @@ SOURCES = {
 # id, source, text
 FACTS = [
     ("cv-1", "cv", "Software developer with over 4 years of experience delivering enterprise applications, system integrations and production support for major regional clients."),
-    ("cv-2", "cv", "Based in Ramallah, Palestine. Open to remote roles."),
+    ("cv-2", "cv", "Based in Ramallah, Palestine."),
     ("cv-3", "cv", "Languages: Arabic (native), English (fluent), German (intermediate), Hebrew (basic)."),
     ("cv-4", "cv", "Main backend tools: Node.js, NestJS, Express and BullMQ job queues; also Laravel and FastAPI."),
     ("cv-5", "cv", "Programming languages: TypeScript, JavaScript and SQL; also Python, PHP and C#."),
