@@ -36,8 +36,8 @@ def test_no_proof_no_answer(bad):
     assert out["kind"] == "unknown" and out["proof"] == []
 
 
-@pytest.mark.parametrize("sentence", ["He has 9 years of experience.", "He uses Kubernetes every day.", "لديه ٩ سنوات من الخبرة."])
-def test_an_invented_number_or_tool_is_never_shown(sentence):
+@pytest.mark.parametrize("sentence", ["He has 9 years of experience.", "لديه ٩ سنوات من الخبرة.", "He has over 40 years behind him."])
+def test_an_invented_number_is_never_shown(sentence):
     out = checked(reply(sentence, ["cv-1"]), "en")
     assert out["answer"] == ghurza.SAY["en"]["record"]
     assert out["proof"]
@@ -118,3 +118,20 @@ def test_reads_every_shape_of_reply():
     assert read_reply("no json") is None
     assert read_reply("{broken}") is None
     assert read_reply(None) is None
+
+
+def test_a_tool_that_is_not_in_the_record_gets_a_clear_no():
+    for sentence in ("He uses Kubernetes every day.", "He has not used Java, but he knows Python."):
+        out = checked(reply(sentence, ["cv-7"]), "en")
+        assert out["kind"] == "unknown" and out["answer"] == ghurza.SAY["en"]["closest"]
+
+
+def test_around_never_becomes_over():
+    good = "He delivered around 30 applications."
+    assert checked(reply(good + " In total over 30 applications.", ["ets-1"]), "en")["answer"] == good
+    assert checked(reply("سلّم أكثر من 30 تطبيقًا.", ["ets-1"]), "ar")["answer"] == ghurza.SAY["ar"]["record"]
+
+
+def test_only_the_unproven_sentence_is_left_out():
+    out = checked(reply("He leads junior developers. He has 12 awards.", ["ets-5"]), "en")
+    assert out["kind"] == "answer" and out["answer"] == "He leads junior developers."

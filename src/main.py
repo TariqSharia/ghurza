@@ -12,7 +12,7 @@ from ghurza import MAX_QUESTION, checked, cv, fixed, greeting, language, message
 
 MODELS = {"en": "@cf/zai-org/glm-4.7-flash", "ar": "@cf/google/gemma-4-26b-a4b-it"}
 BACKUP = MODELS["en"]
-SECOND_TRY = 3.5  # seconds: most answers take about one, a few take ten or more
+AGAIN = (0, 3.5, 7)  # seconds: most answers take about one, a few take ten or more, so ask again
 PATIENCE = 20
 
 app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
@@ -29,24 +29,24 @@ async def ask_model(env, model: str, chat: list[dict]):
 
 
 async def first_reply(env, lang: str, chat: list[dict]):
-    """Ask once. If that is slow or fails, ask a second time and take the reply that comes first."""
-    tries = {asyncio.ensure_future(ask_model(env, MODELS[lang], chat))}
-    error, second = None, False
-    until = asyncio.get_event_loop().time() + PATIENCE
-    while tries:
-        left = until - asyncio.get_event_loop().time()
-        if left <= 0:
+    """Ask once. If that is slow or fails, ask again and take the reply that comes first."""
+    loop = asyncio.get_running_loop()
+    started, asked, error, tries = loop.time(), 0, None, set()
+    while loop.time() - started < PATIENCE:
+        due = started + AGAIN[asked] if asked < len(AGAIN) else started + PATIENCE
+        if asked < len(AGAIN) and (loop.time() >= due or not tries):
+            tries.add(asyncio.ensure_future(ask_model(env, BACKUP if asked else MODELS[lang], chat)))
+            asked += 1
+            continue
+        if not tries:
             break
-        done, tries = await asyncio.wait(tries, timeout=left if second else SECOND_TRY, return_when=asyncio.FIRST_COMPLETED)
+        done, tries = await asyncio.wait(tries, timeout=max(0, due - loop.time()), return_when=asyncio.FIRST_COMPLETED)
         for task in done:
             if task.exception() is None and task.result():
                 for other in tries:
                     other.cancel()
                 return task.result()
             error = task.exception() or error
-        if not second:
-            second = True
-            tries = {*tries, asyncio.ensure_future(ask_model(env, BACKUP, chat))}
     for task in tries:
         task.cancel()
     raise error or TimeoutError("no usable reply")

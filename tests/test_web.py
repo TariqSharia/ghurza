@@ -86,7 +86,7 @@ def test_a_failed_model_gets_a_second_try():
 
 
 def test_a_slow_model_gets_a_second_try(monkeypatch):
-    monkeypatch.setattr(main, "SECOND_TRY", 0.01)
+    monkeypatch.setattr(main, "AGAIN", (0, 0.01))
 
     class Slow(Env):
         async def run(self, model, options):
