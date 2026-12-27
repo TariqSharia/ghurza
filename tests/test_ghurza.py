@@ -127,9 +127,9 @@ def test_a_tool_that_is_not_in_the_record_gets_a_clear_no():
 
 
 def test_around_never_becomes_over():
-    good = "He delivered around 30 applications."
-    assert checked(reply(good + " In total over 30 applications.", ["ets-1"]), "en")["answer"] == good
-    assert checked(reply("سلّم أكثر من 30 تطبيقًا.", ["ets-1"]), "ar")["answer"] == ghurza.SAY["ar"]["record"]
+    assert checked(reply("He delivered over 30 applications.", ["ets-1"]), "en")["answer"] == "He delivered around 30 applications."
+    assert checked(reply("سلّم أكثر من 30 تطبيقًا.", ["ets-1"]), "ar")["answer"] == "سلّم حوالي 30 تطبيقًا."
+    assert checked(reply("It reads more than 2,000 posts.", ["job-1"]), "en")["answer"] == ghurza.SAY["en"]["record"]
 
 
 def test_only_the_unproven_sentence_is_left_out():
