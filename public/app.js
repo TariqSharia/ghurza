@@ -120,6 +120,7 @@ async function ask(text, idea) {
   $('question').value = '';
   cloth.wait();
   draw();
+  scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); // watch the needle while waiting
 
   let reply;
   try {
@@ -143,6 +144,17 @@ async function ask(text, idea) {
   shown = turns.length - 1;
   busy = null;
   draw();
+  showAnswer();
+}
+
+// In a small window the card can sit behind the question box. Bring it up, but leave it when it is already in view.
+function showAnswer() {
+  const card = document.querySelector('.card').getBoundingClientRect();
+  const free = $('form').getBoundingClientRect().top;
+  const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (Math.min(card.bottom, free) - card.top < Math.min(card.height, 170)) {
+    scrollBy({ top: Math.min(card.top - 12, card.bottom - free + 12), behavior: calm ? 'auto' : 'smooth' });
+  }
 }
 
 $('form').onsubmit = (event) => { event.preventDefault(); ask($('question').value); };

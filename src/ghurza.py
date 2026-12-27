@@ -121,16 +121,21 @@ def read_reply(result) -> dict | None:
     return data if isinstance(data, dict) else None
 
 
+# Built once, when the Worker is deployed. Building them for every answer costs too much computing time.
 WORDS = {"three": "3", "four": "4", "five": "5", "ten": "10"}
+WORD = re.compile(rf"\b({'|'.join(WORDS)})\b", re.I)
+NUMBER = re.compile(r"\d+")
+WESTERN = str.maketrans("٠١٢٣٤٥٦٧٨٩", "0123456789", ",٬")
+TOOL = re.compile(rf"(?<![\w.])({'|'.join(re.escape(t) for t in sorted(TOOLS, key=len, reverse=True))})(?![\w#+])")
 
 
 def _numbers(text: str) -> set[str]:
-    text = text.translate(str.maketrans("٠١٢٣٤٥٦٧٨٩", "0123456789")).replace(",", "").replace("٬", "")
-    return set(re.findall(r"\d+", text)) | {n for word, n in WORDS.items() if re.search(rf"\b{word}\b", text, re.I)}
+    text = text.translate(WESTERN)
+    return set(NUMBER.findall(text)) | {WORDS[word.lower()] for word in WORD.findall(text)}
 
 
 def _tools(text: str) -> set[str]:
-    return {t for t in TOOLS if re.search(rf"(?<![\w.]){re.escape(t)}(?![\w#+])", text)}
+    return set(TOOL.findall(text))
 
 
 def is_proven(answer: str, ids: list[str]) -> bool:
