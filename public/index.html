@@ -37,8 +37,8 @@ nav button, #turns button, .more { min-height: 40px; padding: 0; border: 0; back
 /* A wide screen: everything fits the window. The answer is the focus, the needle works beside it. */
 .chat { height: 100vh; height: 100dvh; min-height: 540px; }
 .chat main { flex: 1; min-height: 0; padding: 8px 32px; display: flex; align-items: center; justify-content: center; gap: 32px; }
-figure { flex: none; margin: 0; width: min(40%, calc((100vh - 290px) * 49 / 31)); }
-#cloth { position: relative; aspect-ratio: 49 / 31; }
+figure { flex: none; margin: 0; width: min(40%, calc((100vh - 290px) * 51 / 31)); }
+#cloth { position: relative; aspect-ratio: 51 / 31; }
 #cloth canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
 [dir=rtl] #cloth canvas { transform: scaleX(-1); }
 figcaption { min-height: 44px; margin-top: 8px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 18px; font-size: 14px; line-height: 1.45; }
@@ -137,173 +137,188 @@ footer a { color: #fff; line-height: 40px; text-underline-offset: 4px; }
 }
 </style>
 <script type="module">
-// Real Palestinian naqsh, copied stitch by stitch. Only the thread colors and the plain line of crosses around the cloth are chosen for this page.
-// Illustrations from Tirazain (https://tirazain.com), which preserved them from the documentation of Nabil Anani and Sliman Mansour.
+// The naqsh, drawn after handmade pieces by Mutarrazati (https://www.instagram.com/mutarazati/).
+// They were read from photos and made smaller to fit this page, so they are close to the originals but not an exact copy.
 // Each sign is one cross stitch: '#', 'o' and 'x' are the first, second and third thread. '.' is empty cloth.
 
 const NAQSH = {
-  // Shakla Al Tayr / Bird (8), Hebron: https://tirazain.com/archive/p/lily-f5j49-2ydlp-6fw9g-lflfx-lxwpb
-  bird: [
-    '......##.............',
-    '....##.#.............',
-    '...#...##............',
-    '###....###........###',
-    '.##....###....######.',
-    '#.#...####...######..',
-    '......###.##....###..',
-    '.....###....#....#...',
-    '.....####.########.#.',
-    '.....############.#.#',
-    '......#########....#.',
-    '.......#######.......',
-    '........#.#.#........',
-    '........#.#.#........',
-    '........#.#.#........',
-    '........#.#.#........',
-    '........#.#.#........',
-    '.......#.#.#.#.......',
+  // After the pocket of a black bag, https://www.instagram.com/mutarazati/p/DcExKMPDtAy/
+  bouquet: [
+    '..#.#....#.#....#.#..',
+    '...x......x......x...',
+    '.#.x.#..#.x.#..#.x.#.',
+    '.##x##..##x##..##x##.',
+    '.##x##..##x##..##x##.',
+    '..#x#....#x#....#x#..',
+    '.#.x.#..#.x.#..#.x.#.',
+    '.##x##..##x##..##x##.',
+    '.##x##..##x##..##x##.',
+    '..#x#....#x#....#x#..',
+    'oo.####...x...####.oo',
+    'ooo.####..x..####.ooo',
+    '.ooo.###########.ooo.',
+    '#.ooo.#########.ooo.#',
+    '##.ooo.#######.ooo.##',
+    '.##.ooo.#####.ooo.##.',
+    'o.##.ooo.###.ooo.##.o',
+    'oo.##.ooo.#.ooo.##.oo',
+    '....##.ooo.ooo.##....',
+    '..o..##.ooooo.##..o..',
+    '..oo..##.ooo.##..oo..',
+    '.......##.o.##.......',
+    '.....o..##.##..o.....',
+    '.....oo..###..oo.....',
+    '......##..#..##......',
+    '......####o####......',
+    '.....###.###.###.....',
   ],
-  // Najma / Star, Ramallah: https://tirazain.com/archive/p/lily-f5j49-2ydlp-6fw9g-lflfx-acjrn
-  star: [
-    '...#.....#...',
-    '...##...##...',
-    '...###.###...',
-    '###.##.##.###',
-    '.###.#.#.###.',
-    'o.###.#.###.o',
-    'oo...#.#...oo',
-    'o.###.#.###.o',
-    '.###.#.#.###.',
-    '###.##.##.###',
-    '...###.###...',
-    '...##...##...',
-    '...#.....#...',
+  // After the pocket of a white bag, https://www.instagram.com/mutarazati/p/DcdKQLtjvZi/
+  rose: [
+    '....xxxxxxxxxxxxx....',
+    '...x.............x...',
+    '..x...............x..',
+    '.x.x.o..##.##..o.x.x.',
+    'x...oo.###.###.oo...x',
+    'x..ooo.###.###.ooo..x',
+    'x.....o###.###o.....x',
+    'x...###.##.##.###...x',
+    'x..#####.#.#.#####..x',
+    'x..######...######..x',
+    'x.........x.........x',
+    'x..######...######..x',
+    'x..#####.#.#.#####..x',
+    'x...###.##.##.###...x',
+    'x.....o###.###o.....x',
+    'x..ooo.###.###.ooo..x',
+    'x...oo.###.###.oo...x',
+    '.x.x.o..##.##..o.x.x.',
+    '..x...............x..',
+    '...x.............x...',
+    '....xxxxxxxxxxxxx....',
   ],
-  // Hamama / Pigeon (1), Ramallah: https://tirazain.com/archive/p/lily-f5j49-2ydlp-6fw9g-lflfx-6b5np
-  pigeon: [
-    '..##............',
-    '.####...........',
-    '##.##...........',
-    '.####...........',
-    '..###...........',
-    '..###...........',
-    '..###...........',
-    '.####...........',
-    '##.####.........',
-    '#.#.####........',
-    '##.#.####.......',
-    '.##.#.#.##......',
-    '..######.##.....',
-    '...#.#.##.##....',
-    '...#.#..##.##...',
-    '...#.#...##.##..',
-    '...#.#....##.##.',
-    '..#.#.#....##.##',
+  // After a keychain, https://www.instagram.com/mutarazati/p/DcEwiKsDirM/
+  heart: [
+    '...###.........###...',
+    '..#####.......#####..',
+    '.#######.....#######.',
+    '#########...#########',
+    '##########.##########',
+    '#####################',
+    '#####################',
+    '.###################.',
+    '..#################..',
+    '...ooooooooooooooo...',
+    '....ooooooooooooo....',
+    '.....ooooooooooo.....',
+    '......ooooooooo......',
+    '.......ooooooo.......',
+    '........ooooo........',
+    '.........ooo.........',
+    '..........o..........',
   ],
-  // Sarwa / Cypress Tree Hebron (7): https://tirazain.com/archive/p/lily-f5j49-2ydlp-6fw9g-lflfx-9ley7
-  cypressHebron: [
-    '....#.#.#....',
-    '.....#.#.....',
-    '......#......',
-    '....#.#.#....',
-    '....##.##....',
-    '.....#.#.....',
-    '...#..#..#...',
-    '...##.#.##...',
-    '....#.#.#....',
-    '..#..#.#..#..',
-    '..##.#.#.##..',
-    '...#.#.#.#...',
-    '.#..#.#.#..#.',
-    '.##.#.#.#.##.',
-    '..#.#.#.#.#..',
-    '#..#.#.#.#..#',
-    '##.#.#.#.#.##',
-    '.#.#.#.#.#.#.',
-    '..#.#.#.#.#..',
-    '...#.#.#.#...',
-    '....#.#.#....',
-    '.....#.#.....',
-    '......#......',
-  ],
-  // Sarwa / Cypress Tree Ramallah (6): https://tirazain.com/archive/p/lily-f5j49-2ydlp-6fw9g-lflfx-6safe
-  cypressRamallah: [
+  // After a black bag, https://www.instagram.com/mutarazati/p/DcdKQLtjvZi/
+  column: [
+    '.#.#.#.#.#.',
+    '..#.#.#.#..',
+    '...#.#.#...',
+    '.....#.....',
+    '..##.#.##..',
+    '..##.#.##..',
     '.....#.....',
     '....#o#....',
-    '...#o#o#...',
+    '.#.##o##.#.',
+    '.####o####.',
+    '..###o###..',
+    '#.###o###.#',
+    '#####o#####',
+    '.####o####.',
+    '..###o###..',
+    '...##o##...',
     '....#o#....',
     '.....#.....',
-    '.....#.....',
-    '.....#.....',
-    '..x..#..x..',
-    '..xx.#.xx..',
-    '..xx.#.xx..',
-    '....#o#....',
-    '.x..#o#..x.',
-    '.xx.#o#.xx.',
-    '.xx.#o#.xx.',
-    '...#o#o#...',
-    'x..#o#o#..x',
-    'xx.#o#o#.xx',
-    'xx.#o#o#.xx',
-    '..xoxoxox..',
-    '...xoxox...',
-    '....xox....',
-    '.....x.....',
-    '.....x.....',
-    '.....x.....',
+    '...#####...',
+    '..#ooooo#..',
+    '...#####...',
   ],
-  // Sarwa / Cypress Tree Gaza: https://tirazain.com/archive/p/lily-f5j49-2ydlp-6fw9g-lflfx-h8xna
-  cypressGaza: [
-    '....#....',
-    '...#.#...',
-    '..#.#.#..',
-    '.#.#.#.#.',
-    '....#....',
-    '...o.o...',
-    '...o.o...',
-    '...o.o...',
-    '...o.o...',
-    '..o#.#o..',
-    '..o#.#o..',
-    '..o#.#o..',
-    '..o#.#o..',
-    '.o##.##o.',
-    '.o##.##o.',
-    '.o##.##o.',
-    '.o##.##o.',
-    'o###.###o',
-    'o###.###o',
-    'o###.###o',
-    'o###.###o',
-    '....#....',
-    '....#....',
-    '...#.#...',
-    '....#....',
-    '....#....',
+  // After a white bag, https://www.instagram.com/mutarazati/p/DcdKQLtjvZi/
+  vine: [
+    '.....o.....',
+    '.....o.....',
+    '.#.#..o....',
+    '..#...o....',
+    '.###..o....',
+    '##x##.o....',
+    '.###..o....',
+    '..#..o.....',
+    '...oo..#.#.',
+    '....o...#..',
+    '....o..###.',
+    '....o.##x##',
+    '....o..###.',
+    '.....o..#..',
+    '.#.#..oo...',
+    '..#...o....',
+    '.###..o....',
+    '##x##.o....',
+    '.###..o....',
+    '..#..o.....',
+    '...oo..#.#.',
+    '....o...#..',
+    '....o..###.',
+    '....o.##x##',
+    '....o..###.',
+    '.....o..#..',
+    '......oo...',
+  ],
+  // After the branches of the same bouquet
+  branch: [
+    '....#.#....',
+    '...#####...',
+    '....#o#....',
+    '.....o.....',
+    '#....o....#',
+    '##...o...##',
+    '###..o..###',
+    '.###.o.###.',
+    '..##.o.##..',
+    '.....o.....',
+    '#....o....#',
+    '##...o...##',
+    '###..o..###',
+    '.###.o.###.',
+    '..##.o.##..',
+    '.....o.....',
+    '#....o....#',
+    '##...o...##',
+    '###..o..###',
+    '.###.o.###.',
+    '..##.o.##..',
+    '.....o.....',
+    '.....o.....',
+    '.....o.....',
   ],
 };
 
-// One cloth: a piece in the center and a tree on each side. The names and places are those of the archive.
+// One cloth: a piece in the center and one on each side.
 const CLOTHS = [
   {
-    ground: '#6f0a1d', threads: ['#ffffff', '#f7a9b5', '#f7a9b5'], center: 'bird', lift: 1, tree: 'cypressHebron', treeThreads: ['#f7a9b5'],
-    en: 'Bird and cypress, recorded in Hebron.', ar: 'الطير والسروة، من نقوش الخليل.',
+    ground: '#6f0a1d', threads: ['#ffb3c0', '#8fd3c6', '#ffffff'], center: 'bouquet', side: 'column', sideThreads: ['#8fd3c6', '#ffb3c0'],
+    en: 'Flower bouquet, inspired by a handmade bag from', ar: 'باقة ورد، مستوحاة من شنطة مطرّزة يدويًا من',
   },
   {
-    ground: '#1d2f5c', threads: ['#ffffff', '#9cc8ee', '#f3b7c6'], center: 'star', tree: 'cypressRamallah', treeThreads: ['#ffffff', '#f3b7c6', '#9cc8ee'],
-    en: 'Star and cypress, recorded in Ramallah.', ar: 'النجمة والسروة، من نقوش رام الله.',
+    ground: '#1d2f5c', threads: ['#f9a8bb', '#a5dcb8', '#f0c987'], center: 'rose', side: 'vine', sideThreads: ['#f9a8bb', '#a5dcb8', '#f0c987'],
+    en: 'Flower and vine, inspired by handmade bags from', ar: 'وردة وعرق ورد، مستوحاة من شنط مطرّزة يدويًا من',
   },
   {
-    ground: '#17483a', threads: ['#ffffff'], center: 'pigeon', tree: 'cypressGaza', treeThreads: ['#f0c987', '#a9d8b8'],
-    en: 'Pigeon, recorded in Ramallah, and cypress, recorded in Gaza.', ar: 'الحمامة من نقوش رام الله، والسروة من نقوش غزة.',
+    ground: '#17483a', threads: ['#ffffff', '#a9d8b8'], center: 'heart', side: 'branch', sideThreads: ['#a9d8b8', '#f0c987'],
+    en: 'Heart, inspired by a handmade keychain from', ar: 'قلب، مستوحى من ميدالية مطرّزة يدويًا من',
   },
 ];
 
 
-// The embroidery. One question sews a third of a tree and a piece of the edge, about 32 stitches. Six questions finish a cloth.
+// The embroidery. One question sews a third of a side piece and a bit of the edge, about 35 stitches. Six questions finish a cloth.
 
-const COLS = 49;
+const COLS = 51;
 const ROWS = 31;
 const PER_CLOTH = 6;
 
@@ -311,29 +326,29 @@ const PER_CLOTH = 6;
 const snake = (cells) => cells.sort((a, b) => a.y - b.y || (a.y % 2 ? b.x - a.x : a.x - b.x));
 const mirror = (cells) => snake(cells.map((c) => ({ ...c, x: COLS - 1 - c.x })));
 
-function place(rows, left, threads, lift = 0) {
-  const top = Math.floor((ROWS - rows.length) / 2) - lift;
+function place(rows, left, threads) {
+  const top = Math.floor((ROWS - rows.length) / 2);
   const cells = [];
   rows.forEach((row, y) => [...row].forEach((sign, x) => sign !== '.' && cells.push({ x: left + x, y: top + y, color: threads['#ox'.indexOf(sign)] })));
   return snake(cells);
 }
 
-function plan({ center, threads, tree, treeThreads, lift }) {
+function plan({ center, threads, side, sideThreads }) {
   const piece = NAQSH[center];
-  const left = place(NAQSH[tree], 2 + Math.floor((13 - NAQSH[tree][0].length) / 2), treeThreads);
+  const left = place(NAQSH[side], 2, sideThreads);
   const right = mirror(left);
 
   const edge = [];
   for (let x = 0; x <= COLS / 2; x += 2) edge.push({ x, y: 0 }, { x, y: ROWS - 1 });
   for (let y = 2; y < ROWS - 1; y += 2) edge.push({ x: 0, y });
-  const color = treeThreads.at(-1);
+  const color = sideThreads[0];
 
-  const parts = [left, right].flatMap((side, n) => [0, 1, 2].map((third) => {
-    const cut = (i) => Math.round((side.length * i) / 3);
+  const parts = [left, right].flatMap((cells, n) => [0, 1, 2].map((third) => {
+    const cut = (i) => Math.round((cells.length * i) / 3);
     const border = snake(edge.filter((c) => Math.min(2, Math.floor((c.y * 3) / ROWS)) === third).map((c) => ({ ...c, color })));
-    return { motif: side.slice(cut(third), cut(third + 1)), edge: n ? mirror(border).filter((c) => c.x > COLS / 2) : border };
+    return { motif: cells.slice(cut(third), cut(third + 1)), edge: n ? mirror(border).filter((c) => c.x > COLS / 2) : border };
   }));
-  return { center: place(piece, Math.floor((COLS - piece[0].length) / 2), threads, lift), parts };
+  return { center: place(piece, Math.floor((COLS - piece[0].length) / 2), threads), parts };
 }
 
 // A cross is two halves. The needle comes up bottom left and goes down top right,
@@ -599,7 +614,7 @@ class Cloth {
     this.needle(g, eye, [eye[0] + x * u * 4.4, eye[1] + y * u * 2.7], { eye: true, point: true });
   }
 
-  // The finished cloth as a picture, with the maker and the source of the naqsh written under it.
+  // The finished cloth as a picture, with Ghurza and the maker of the handmade pieces written under it.
   picture(left, right) {
     const [size, margin] = [38, 96];
     const canvas = document.createElement('canvas');
@@ -700,7 +715,7 @@ const TEXT = {
     finished: 'The cloth is finished. Save it, or ask again to start a new one',
     made: 'Designed and built by Tariq Sharia with AI-assisted development.', saved: 'Conversations are not saved.', source: 'Code',
     cloth: 'The embroidery. Each proven answer adds stitches.',
-    asked: 'You asked', from: 'Illustration from', tirazain: 'Tirazain', save: 'Save the tatreez', saveLast: 'Save the finished one', by: 'Tariq Sharia, software developer',
+    asked: 'You asked', maker: 'Mutarrazati', order: '. Want a real one? You can order it there.', save: 'Save the tatreez', saveLast: 'Save the finished one', by: 'Tariq Sharia, software developer',
   },
   ar: {
     title: 'غرزة: أسئلة عن عمل طارق',
@@ -715,7 +730,7 @@ const TEXT = {
     finished: 'اكتملت القطعة. يمكنكم حفظها، والسؤال التالي يبدأ قطعة جديدة',
     made: 'من تصميم طارق وتطويره، بمساعدة أدوات الذكاء الاصطناعي.', saved: 'لا نحفظ المحادثات.', source: 'الشيفرة المصدرية',
     cloth: 'التطريز. كل إجابة مثبتة تضيف غرزًا.',
-    asked: 'سؤالكم', from: 'صورة من', tirazain: 'طرازين', save: 'حفظ التطريز', saveLast: 'حفظ القطعة المكتملة', by: 'Tariq Sharia, software developer',
+    asked: 'سؤالكم', maker: 'مُطرزاتي', order: '. تريدون قطعة حقيقية؟ يمكنكم طلبها من هناك.', save: 'حفظ التطريز', saveLast: 'حفظ القطعة المكتملة', by: 'Tariq Sharia, software developer',
   },
 };
 
@@ -838,6 +853,7 @@ function draw(fresh = false) {
 
   $('naqsh').textContent = cloth.design[lang];
   $('save').hidden = !cloth.finished;
+  $('order').hidden = !cloth.finished;
   $('save').textContent = cloth.finished?.number === cloth.number ? t.save : t.saveLast;
 
   const left = PER_CLOTH - (cloth.count % PER_CLOTH);
@@ -941,9 +957,9 @@ $('other').onclick = () => {
   draw();
 };
 $('save').onclick = async () => {
-  const { design, number } = cloth.finished;
+  const { number } = cloth.finished;
   await document.fonts.load("600 36px 'Readex Pro'");
-  const picture = await cloth.picture([`Ghurza · ${TEXT.en.by}`, location.host], ['Palestinian tatreez', `${design.en.replace(/\.$/, '')} · Illustration from Tirazain.com`]);
+  const picture = await cloth.picture([`Ghurza · ${TEXT.en.by}`, location.host], ['Handmade tatreez: Mutarrazati', 'Inspired by the shop’s pieces · instagram.com/mutarazati']);
   const link = make('a', { href: URL.createObjectURL(picture), download: `ghurza-tatreez-${number + 1}.png` });
   document.body.append(link); // some browsers only follow a link that is on the page
   link.click();
@@ -968,7 +984,7 @@ draw();
   <figure>
     <div id="cloth" role="img" aria-label="The embroidery"><canvas></canvas><canvas></canvas></div>
     <figcaption>
-      <p><span id="naqsh"></span> <span data-t="from">Illustration from</span> <a href="https://tirazain.com" target="_blank" rel="noopener" data-t="tirazain">Tirazain</a></p>
+      <p><span id="naqsh"></span> <a href="https://www.instagram.com/mutarazati/" target="_blank" rel="noopener" data-t="maker">Mutarrazati</a><span id="order" data-t="order" hidden>. Want a real one? You can order it there.</span></p>
       <button type="button" id="save" hidden>Save the tatreez</button>
     </figcaption>
   </figure>

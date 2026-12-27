@@ -17,7 +17,7 @@ const TEXT = {
     finished: 'The cloth is finished. Save it, or ask again to start a new one',
     made: 'Designed and built by Tariq Sharia with AI-assisted development.', saved: 'Conversations are not saved.', source: 'Code',
     cloth: 'The embroidery. Each proven answer adds stitches.',
-    asked: 'You asked', from: 'Illustration from', tirazain: 'Tirazain', save: 'Save the tatreez', saveLast: 'Save the finished one', by: 'Tariq Sharia, software developer',
+    asked: 'You asked', maker: 'Mutarrazati', order: '. Want a real one? You can order it there.', save: 'Save the tatreez', saveLast: 'Save the finished one', by: 'Tariq Sharia, software developer',
   },
   ar: {
     title: 'غرزة: أسئلة عن عمل طارق',
@@ -32,7 +32,7 @@ const TEXT = {
     finished: 'اكتملت القطعة. يمكنكم حفظها، والسؤال التالي يبدأ قطعة جديدة',
     made: 'من تصميم طارق وتطويره، بمساعدة أدوات الذكاء الاصطناعي.', saved: 'لا نحفظ المحادثات.', source: 'الشيفرة المصدرية',
     cloth: 'التطريز. كل إجابة مثبتة تضيف غرزًا.',
-    asked: 'سؤالكم', from: 'صورة من', tirazain: 'طرازين', save: 'حفظ التطريز', saveLast: 'حفظ القطعة المكتملة', by: 'Tariq Sharia, software developer',
+    asked: 'سؤالكم', maker: 'مُطرزاتي', order: '. تريدون قطعة حقيقية؟ يمكنكم طلبها من هناك.', save: 'حفظ التطريز', saveLast: 'حفظ القطعة المكتملة', by: 'Tariq Sharia, software developer',
   },
 };
 
@@ -155,6 +155,7 @@ function draw(fresh = false) {
 
   $('naqsh').textContent = cloth.design[lang];
   $('save').hidden = !cloth.finished;
+  $('order').hidden = !cloth.finished;
   $('save').textContent = cloth.finished?.number === cloth.number ? t.save : t.saveLast;
 
   const left = PER_CLOTH - (cloth.count % PER_CLOTH);
@@ -258,9 +259,9 @@ $('other').onclick = () => {
   draw();
 };
 $('save').onclick = async () => {
-  const { design, number } = cloth.finished;
+  const { number } = cloth.finished;
   await document.fonts.load("600 36px 'Readex Pro'");
-  const picture = await cloth.picture([`Ghurza · ${TEXT.en.by}`, location.host], ['Palestinian tatreez', `${design.en.replace(/\.$/, '')} · Illustration from Tirazain.com`]);
+  const picture = await cloth.picture([`Ghurza · ${TEXT.en.by}`, location.host], ['Handmade tatreez: Mutarrazati', 'Inspired by the shop’s pieces · instagram.com/mutarazati']);
   const link = make('a', { href: URL.createObjectURL(picture), download: `ghurza-tatreez-${number + 1}.png` });
   document.body.append(link); // some browsers only follow a link that is on the page
   link.click();

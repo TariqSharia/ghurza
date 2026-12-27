@@ -1,8 +1,8 @@
 import { CLOTHS, NAQSH } from './naqsh.js';
 
-// The embroidery. One question sews a third of a tree and a piece of the edge, about 32 stitches. Six questions finish a cloth.
+// The embroidery. One question sews a third of a side piece and a bit of the edge, about 35 stitches. Six questions finish a cloth.
 
-const COLS = 49;
+const COLS = 51;
 const ROWS = 31;
 export const PER_CLOTH = 6;
 
@@ -10,29 +10,29 @@ export const PER_CLOTH = 6;
 const snake = (cells) => cells.sort((a, b) => a.y - b.y || (a.y % 2 ? b.x - a.x : a.x - b.x));
 const mirror = (cells) => snake(cells.map((c) => ({ ...c, x: COLS - 1 - c.x })));
 
-function place(rows, left, threads, lift = 0) {
-  const top = Math.floor((ROWS - rows.length) / 2) - lift;
+function place(rows, left, threads) {
+  const top = Math.floor((ROWS - rows.length) / 2);
   const cells = [];
   rows.forEach((row, y) => [...row].forEach((sign, x) => sign !== '.' && cells.push({ x: left + x, y: top + y, color: threads['#ox'.indexOf(sign)] })));
   return snake(cells);
 }
 
-export function plan({ center, threads, tree, treeThreads, lift }) {
+export function plan({ center, threads, side, sideThreads }) {
   const piece = NAQSH[center];
-  const left = place(NAQSH[tree], 2 + Math.floor((13 - NAQSH[tree][0].length) / 2), treeThreads);
+  const left = place(NAQSH[side], 2, sideThreads);
   const right = mirror(left);
 
   const edge = [];
   for (let x = 0; x <= COLS / 2; x += 2) edge.push({ x, y: 0 }, { x, y: ROWS - 1 });
   for (let y = 2; y < ROWS - 1; y += 2) edge.push({ x: 0, y });
-  const color = treeThreads.at(-1);
+  const color = sideThreads[0];
 
-  const parts = [left, right].flatMap((side, n) => [0, 1, 2].map((third) => {
-    const cut = (i) => Math.round((side.length * i) / 3);
+  const parts = [left, right].flatMap((cells, n) => [0, 1, 2].map((third) => {
+    const cut = (i) => Math.round((cells.length * i) / 3);
     const border = snake(edge.filter((c) => Math.min(2, Math.floor((c.y * 3) / ROWS)) === third).map((c) => ({ ...c, color })));
-    return { motif: side.slice(cut(third), cut(third + 1)), edge: n ? mirror(border).filter((c) => c.x > COLS / 2) : border };
+    return { motif: cells.slice(cut(third), cut(third + 1)), edge: n ? mirror(border).filter((c) => c.x > COLS / 2) : border };
   }));
-  return { center: place(piece, Math.floor((COLS - piece[0].length) / 2), threads, lift), parts };
+  return { center: place(piece, Math.floor((COLS - piece[0].length) / 2), threads), parts };
 }
 
 // A cross is two halves. The needle comes up bottom left and goes down top right,
@@ -298,7 +298,7 @@ export class Cloth {
     this.needle(g, eye, [eye[0] + x * u * 4.4, eye[1] + y * u * 2.7], { eye: true, point: true });
   }
 
-  // The finished cloth as a picture, with the maker and the source of the naqsh written under it.
+  // The finished cloth as a picture, with Ghurza and the maker of the handmade pieces written under it.
   picture(left, right) {
     const [size, margin] = [38, 96];
     const canvas = document.createElement('canvas');

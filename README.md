@@ -27,7 +27,7 @@ python -m pytest -q
 
 ## The naqsh
 
-The motifs in `web/naqsh.js` are real Palestinian naqsh: a bird and a cypress recorded in Hebron, a star, a pigeon and a cypress recorded in Ramallah, and a cypress recorded in Gaza. Illustrations from [Tirazain](https://tirazain.com), which preserved them from the documentation of Nabil Anani and Sliman Mansour. They belong to that archive: to use them elsewhere, follow its [attribution page](https://tirazain.com/attribution).
+The motifs in `web/naqsh.js` are drawn after handmade Palestinian embroidery by [Mutarrazati](https://www.instagram.com/mutarazati/): a flower bouquet, a flower with a vine, and a heart. They were read from photos and made smaller for the page, so they are close to the originals but not an exact copy.
 
 The font is Readex Pro (SIL Open Font License, see `public/fonts/LICENSE.txt`).
 
