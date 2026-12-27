@@ -14,9 +14,10 @@ const TEXT = {
     slow: 'That was many questions in one minute. Please wait a little and ask again.',
     resting: 'I cannot answer right now. Everything I know about Tariq is on one page:', facts: 'All facts',
     progress: (left) => (left === PER_CLOTH ? 'Six questions finish a cloth' : left === 1 ? 'One more question finishes this cloth' : `${left} more questions finish this cloth`),
-    finished: 'The cloth is finished. The next question starts a new one',
+    finished: 'The cloth is finished. Save it, or ask again to start a new one',
     made: 'Designed and built by Tariq Sharia with AI-assisted development.', saved: 'Conversations are not saved.', source: 'Code',
-    cloth: 'The embroidery. Each proven answer adds a stitched motif.',
+    cloth: 'The embroidery. Each proven answer adds stitches.',
+    asked: 'You asked', from: 'Illustration from', tirazain: 'Tirazain', save: 'Save the tatreez', saveLast: 'Save the finished one', by: 'Tariq Sharia, software developer',
   },
   ar: {
     title: 'غرزة: أسئلة عن عمل طارق',
@@ -28,9 +29,10 @@ const TEXT = {
     slow: 'وصلت أسئلة كثيرة في دقيقة واحدة. يُرجى الانتظار قليلًا ثم السؤال من جديد.',
     resting: 'لا أستطيع الإجابة الآن. كل ما أعرفه عن طارق موجود في صفحة واحدة:', facts: 'كل المعلومات',
     progress: (left) => (left === PER_CLOTH ? 'ستة أسئلة تُكمل القطعة' : left === 1 ? 'سؤال واحد يُكمل القطعة' : left === 2 ? 'سؤالان يُكملان القطعة' : `${left} أسئلة تُكمل القطعة`),
-    finished: 'اكتملت القطعة. السؤال التالي يبدأ قطعة جديدة',
+    finished: 'اكتملت القطعة. يمكنكم حفظها، والسؤال التالي يبدأ قطعة جديدة',
     made: 'من تصميم طارق وتطويره، بمساعدة أدوات الذكاء الاصطناعي.', saved: 'لا نحفظ المحادثات.', source: 'الشيفرة المصدرية',
-    cloth: 'التطريز. كل إجابة مثبتة تضيف وحدة مطرّزة.',
+    cloth: 'التطريز. كل إجابة مثبتة تضيف غرزًا.',
+    asked: 'سؤالكم', from: 'صورة من', tirazain: 'طرازين', save: 'حفظ التطريز', saveLast: 'حفظ القطعة المكتملة', by: 'Tariq Sharia, software developer',
   },
 };
 
@@ -99,9 +101,14 @@ function proofList(proof) {
   return [list, button];
 }
 
+// The question stays clearly above its answer.
+function asked(question) {
+  return make('div', { class: 'asked' }, make('p', { class: 'label' }, TEXT[lang].asked), make('p', { class: 'words', dir: 'auto' }, question));
+}
+
 function answerParts({ question, reply }, fresh) {
   const t = TEXT[lang];
-  const parts = [make('p', { class: 'asked', dir: 'auto' }, question)];
+  const parts = [asked(question)];
   if (reply.kind === 'slow') return [...parts, make('p', { class: 'said' }, t.slow)];
   if (reply.kind === 'resting') return [...parts, make('p', { class: 'said' }, t.resting, ' ', make('a', { href: `/facts?lang=${lang}` }, t.facts))];
   return [...parts, say(reply.answer, fresh), ...sourceLinks(reply.proof), ...proofList(reply.proof)];
@@ -146,11 +153,15 @@ function draw(fresh = false) {
   $('facts').href = `/facts?lang=${lang}`;
   $('other').lang = lang === 'ar' ? 'en' : 'ar';
 
+  $('naqsh').textContent = cloth.design[lang];
+  $('save').hidden = !cloth.finished;
+  $('save').textContent = cloth.finished?.number === cloth.number ? t.save : t.saveLast;
+
   const left = PER_CLOTH - (cloth.count % PER_CLOTH);
   $('progress').textContent = cloth.count && left === PER_CLOTH ? t.finished : t.progress(left);
 
   $('answer').classList.remove('only-proof');
-  if (busy) $('answer').replaceChildren(make('p', { class: 'said waiting', dir: 'auto' }, busy.question), thinking());
+  if (busy) $('answer').replaceChildren(asked(busy.question), thinking());
   else if (shown < 0) $('answer').replaceChildren(make('p', { class: 'said' }, t.hello), make('p', { class: 'promise' }, t.promise));
   else $('answer').replaceChildren(...answerParts(turns[shown], fresh));
   $('answer').scrollTop = 0;
@@ -245,6 +256,16 @@ $('other').onclick = () => {
   lang = lang === 'ar' ? 'en' : 'ar';
   history.replaceState(null, '', `?lang=${lang}`);
   draw();
+};
+$('save').onclick = async () => {
+  const { design, number } = cloth.finished;
+  await document.fonts.load("600 36px 'Readex Pro'");
+  const picture = await cloth.picture([`Ghurza · ${TEXT.en.by}`, location.host], ['Palestinian tatreez', `${design.en.replace(/\.$/, '')} · Illustration from Tirazain.com`]);
+  const link = make('a', { href: URL.createObjectURL(picture), download: `ghurza-tatreez-${number + 1}.png` });
+  document.body.append(link); // some browsers only follow a link that is on the page
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(link.href), 60000);
 };
 addEventListener('resize', fit);
 document.fonts.ready.then(fit);

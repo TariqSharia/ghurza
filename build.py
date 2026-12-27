@@ -11,7 +11,7 @@ import re
 
 ROOT = pathlib.Path(__file__).parent
 WEB, PUBLIC = ROOT / "web", ROOT / "public"
-PAGES = {"index.html": ["cloth.js", "questions.js", "app.js"], "facts.html": ["facts.js"]}
+PAGES = {"index.html": ["naqsh.js", "cloth.js", "questions.js", "app.js"], "facts.html": ["facts.js"]}
 
 
 def script(names: list[str]) -> str:

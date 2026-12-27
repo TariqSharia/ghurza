@@ -37,19 +37,25 @@ nav button, #turns button, .more { min-height: 40px; padding: 0; border: 0; back
 /* A wide screen: everything fits the window. The answer is the focus, the needle works beside it. */
 .chat { height: 100vh; height: 100dvh; min-height: 540px; }
 .chat main { flex: 1; min-height: 0; padding: 8px 32px; display: flex; align-items: center; justify-content: center; gap: 32px; }
-#cloth { position: relative; flex: none; width: min(40%, calc((100vh - 200px) * 35 / 27)); aspect-ratio: 35 / 27; }
+figure { flex: none; margin: 0; width: min(40%, calc((100vh - 290px) * 49 / 31)); }
+#cloth { position: relative; aspect-ratio: 49 / 31; }
 #cloth canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
 [dir=rtl] #cloth canvas { transform: scaleX(-1); }
+figcaption { min-height: 44px; margin-top: 8px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 18px; font-size: 14px; line-height: 1.45; }
+figcaption p { flex: 1 1 200px; margin: 0; }
+figcaption a { color: #fff; text-underline-offset: 4px; }
+#save { flex: none; min-height: 44px; padding: 6px 22px; border: 0; border-radius: 22px; background: #fff; color: var(--ink); font-size: 16px; font-weight: 600; }
 
 #talk { flex: 1; max-width: 1100px; height: 100%; padding: 22px 36px; display: flex; flex-direction: column; justify-content: center; background: #fff; color: var(--ink); border-radius: 28px; border-start-start-radius: 4px; }
 #talk :focus-visible { outline-color: var(--ink); }
 #answer { flex: 0 1 auto; max-height: 100%; min-height: 0; overflow-y: auto; scrollbar-width: thin; }
 #talk p { margin: 0; overflow-wrap: break-word; }
 #talk a { color: var(--thread); text-underline-offset: 5px; text-decoration-thickness: 1.5px; }
-.asked { color: var(--soft); font-size: 18px; margin-bottom: 10px !important; }
+.asked { margin-bottom: 14px; padding-bottom: 12px; border-bottom: 1.5px dashed var(--thread); }
+.label { color: var(--soft); font-size: 15px; }
+.words { color: var(--thread); font-size: 26px; font-weight: 600; line-height: 1.35; text-wrap: balance; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
 .said { font-size: var(--say, 34px); font-weight: 400; line-height: 1.32; text-wrap: pretty; }
 [lang=ar] .said { line-height: 1.55; }
-.waiting { color: var(--soft); }
 .only-proof > .said, .only-proof > .links, .tight:not(.only-proof) > .proof, .spare { display: none; }
 .tight > .spare { display: revert; }
 .promise { margin-top: 16px !important; font-size: 19px; }
@@ -101,6 +107,10 @@ footer a { color: #fff; line-height: 40px; text-underline-offset: 4px; }
   #ideas button { white-space: nowrap; min-height: 40px; font-size: 15px; padding: 4px 16px; }
   #question, #send { height: 46px; }
   footer a { line-height: 34px; }
+  #talk { padding-block: 12px; }
+  .asked { display: flex; align-items: baseline; gap: 10px; margin-bottom: 8px; padding-bottom: 6px; }
+  .label { flex: none; font-size: 14px; }
+  .words { font-size: 20px; -webkit-line-clamp: 1; }
 }
 
 @media (max-width: 980px) {
@@ -109,7 +119,8 @@ footer a { color: #fff; line-height: 40px; text-underline-offset: 4px; }
   header p { grid-column: 1 / -1; grid-row: 2; text-align: start; font-size: 15px; }
   nav { gap: 18px; }
   .chat main { flex-direction: column; justify-content: flex-start; gap: 14px; padding: 8px 18px; }
-  #cloth { width: min(100%, 520px, 50vh); }
+  figure { width: min(100%, 520px, 56vh); }
+  .words { font-size: 20px; }
   #talk { flex: none; width: 100%; max-width: 620px; height: auto; padding: 18px 20px; border-radius: 26px; border-start-start-radius: 4px; }
   #answer { overflow: visible; max-height: none; }
   .only-proof > .said, .only-proof > .links { display: revert; }
@@ -126,59 +137,234 @@ footer a { color: #fff; line-height: 40px; text-underline-offset: 4px; }
 }
 </style>
 <script type="module">
-// The embroidery. Every motif is a small grid drawn by hand here: '#' is one cross stitch.
-// One question adds one motif and a piece of the border, about 35 stitches. Six questions finish a cloth.
+// Real Palestinian naqsh, copied stitch by stitch. Only the thread colors and the plain line of crosses around the cloth are chosen for this page.
+// Illustrations from Tirazain (https://tirazain.com), which preserved them from the documentation of Nabil Anani and Sliman Mansour.
+// Each sign is one cross stitch: '#', 'o' and 'x' are the first, second and third thread. '.' is empty cloth.
 
-const COLS = 35;
-const ROWS = 27;
-const PER_CLOTH = 6;
-
-const SMALL = {
-  star: ['...#...', '.#.#.#.', '..###..', '###.###', '..###..', '.#.#.#.', '...#...'],
-  cypress: ['...#...', '..###..', '..#.#..', '.#####.', '.#.#.#.', '#######', '...#...'],
-  flower: ['.##.##.', '#..#..#', '#.###.#', '.##.##.', '#.###.#', '#..#..#', '.##.##.'],
-  bird: ['....##.', '....###', '#..###.', '######.', '.####..', '..##...', '..#.#..'],
-  diamond: ['...#...', '..#.#..', '.#.#.#.', '#.#.#.#', '.#.#.#.', '..#.#..', '...#...'],
-  tile: ['#.###.#', '.#...#.', '#..#..#', '#.###.#', '#..#..#', '.#...#.', '#.###.#'],
+const NAQSH = {
+  // Shakla Al Tayr / Bird (8), Hebron: https://tirazain.com/archive/p/lily-f5j49-2ydlp-6fw9g-lflfx-lxwpb
+  bird: [
+    '......##.............',
+    '....##.#.............',
+    '...#...##............',
+    '###....###........###',
+    '.##....###....######.',
+    '#.#...####...######..',
+    '......###.##....###..',
+    '.....###....#....#...',
+    '.....####.########.#.',
+    '.....############.#.#',
+    '......#########....#.',
+    '.......#######.......',
+    '........#.#.#........',
+    '........#.#.#........',
+    '........#.#.#........',
+    '........#.#.#........',
+    '........#.#.#........',
+    '.......#.#.#.#.......',
+  ],
+  // Najma / Star, Ramallah: https://tirazain.com/archive/p/lily-f5j49-2ydlp-6fw9g-lflfx-acjrn
+  star: [
+    '...#.....#...',
+    '...##...##...',
+    '...###.###...',
+    '###.##.##.###',
+    '.###.#.#.###.',
+    'o.###.#.###.o',
+    'oo...#.#...oo',
+    'o.###.#.###.o',
+    '.###.#.#.###.',
+    '###.##.##.###',
+    '...###.###...',
+    '...##...##...',
+    '...#.....#...',
+  ],
+  // Hamama / Pigeon (1), Ramallah: https://tirazain.com/archive/p/lily-f5j49-2ydlp-6fw9g-lflfx-6b5np
+  pigeon: [
+    '..##............',
+    '.####...........',
+    '##.##...........',
+    '.####...........',
+    '..###...........',
+    '..###...........',
+    '..###...........',
+    '.####...........',
+    '##.####.........',
+    '#.#.####........',
+    '##.#.####.......',
+    '.##.#.#.##......',
+    '..######.##.....',
+    '...#.#.##.##....',
+    '...#.#..##.##...',
+    '...#.#...##.##..',
+    '...#.#....##.##.',
+    '..#.#.#....##.##',
+  ],
+  // Sarwa / Cypress Tree Hebron (7): https://tirazain.com/archive/p/lily-f5j49-2ydlp-6fw9g-lflfx-9ley7
+  cypressHebron: [
+    '....#.#.#....',
+    '.....#.#.....',
+    '......#......',
+    '....#.#.#....',
+    '....##.##....',
+    '.....#.#.....',
+    '...#..#..#...',
+    '...##.#.##...',
+    '....#.#.#....',
+    '..#..#.#..#..',
+    '..##.#.#.##..',
+    '...#.#.#.#...',
+    '.#..#.#.#..#.',
+    '.##.#.#.#.##.',
+    '..#.#.#.#.#..',
+    '#..#.#.#.#..#',
+    '##.#.#.#.#.##',
+    '.#.#.#.#.#.#.',
+    '..#.#.#.#.#..',
+    '...#.#.#.#...',
+    '....#.#.#....',
+    '.....#.#.....',
+    '......#......',
+  ],
+  // Sarwa / Cypress Tree Ramallah (6): https://tirazain.com/archive/p/lily-f5j49-2ydlp-6fw9g-lflfx-6safe
+  cypressRamallah: [
+    '.....#.....',
+    '....#o#....',
+    '...#o#o#...',
+    '....#o#....',
+    '.....#.....',
+    '.....#.....',
+    '.....#.....',
+    '..x..#..x..',
+    '..xx.#.xx..',
+    '..xx.#.xx..',
+    '....#o#....',
+    '.x..#o#..x.',
+    '.xx.#o#.xx.',
+    '.xx.#o#.xx.',
+    '...#o#o#...',
+    'x..#o#o#..x',
+    'xx.#o#o#.xx',
+    'xx.#o#o#.xx',
+    '..xoxoxox..',
+    '...xoxox...',
+    '....xox....',
+    '.....x.....',
+    '.....x.....',
+    '.....x.....',
+  ],
+  // Sarwa / Cypress Tree Gaza: https://tirazain.com/archive/p/lily-f5j49-2ydlp-6fw9g-lflfx-h8xna
+  cypressGaza: [
+    '....#....',
+    '...#.#...',
+    '..#.#.#..',
+    '.#.#.#.#.',
+    '....#....',
+    '...o.o...',
+    '...o.o...',
+    '...o.o...',
+    '...o.o...',
+    '..o#.#o..',
+    '..o#.#o..',
+    '..o#.#o..',
+    '..o#.#o..',
+    '.o##.##o.',
+    '.o##.##o.',
+    '.o##.##o.',
+    '.o##.##o.',
+    'o###.###o',
+    'o###.###o',
+    'o###.###o',
+    'o###.###o',
+    '....#....',
+    '....#....',
+    '...#.#...',
+    '....#....',
+    '....#....',
+  ],
 };
 
-const LARGE = {
-  bird: ['..........###..', '.........##.##.', '.........######', '#........####..', '##......#####..', '###...#######..', '.############..', '..##.##.####...', '...##.##.##....', '....######.....', '......#.#......', '.....##.##.....'],
-  star: ['......#......', '.....###.....', '...#.#.#.#...', '..##..#..##..', '...#.###.#...', '.#..#####..#.', '###.##.##.###', '.#..#####..#.', '...#.###.#...', '..##..#..##..', '...#.#.#.#...', '.....###.....', '......#......'],
-  cypress: ['......#......', '.....###.....', '.....###.....', '....#.#.#....', '....#####....', '...##.#.##...', '...#.###.#...', '..##.###.##..', '..#.#.#.#.#..', '..#########..', '...#.###.#...', '......#......', '....#####....'],
-};
-
+// One cloth: a piece in the center and a tree on each side. The names and places are those of the archive.
 const CLOTHS = [
-  { ground: '#6f0a1d', main: '#ffffff', second: '#f7a9b5', center: 'bird', side: ['star', 'cypress', 'flower'] },
-  { ground: '#1d2f5c', main: '#ffffff', second: '#9cc8ee', center: 'star', side: ['bird', 'diamond', 'tile'] },
-  { ground: '#17483a', main: '#ffffff', second: '#a9d8b8', center: 'cypress', side: ['flower', 'bird', 'star'] },
+  {
+    ground: '#6f0a1d', threads: ['#ffffff', '#f7a9b5', '#f7a9b5'], center: 'bird', lift: 1, tree: 'cypressHebron', treeThreads: ['#f7a9b5'],
+    en: 'Bird and cypress, recorded in Hebron.', ar: 'الطير والسروة، من نقوش الخليل.',
+  },
+  {
+    ground: '#1d2f5c', threads: ['#ffffff', '#9cc8ee', '#f3b7c6'], center: 'star', tree: 'cypressRamallah', treeThreads: ['#ffffff', '#f3b7c6', '#9cc8ee'],
+    en: 'Star and cypress, recorded in Ramallah.', ar: 'النجمة والسروة، من نقوش رام الله.',
+  },
+  {
+    ground: '#17483a', threads: ['#ffffff'], center: 'pigeon', tree: 'cypressGaza', treeThreads: ['#f0c987', '#a9d8b8'],
+    en: 'Pigeon, recorded in Ramallah, and cypress, recorded in Gaza.', ar: 'الحمامة من نقوش رام الله، والسروة من نقوش غزة.',
+  },
 ];
+
+
+// The embroidery. One question sews a third of a tree and a piece of the edge, about 32 stitches. Six questions finish a cloth.
+
+const COLS = 49;
+const ROWS = 31;
+const PER_CLOTH = 6;
 
 // Sewing order: left to right, then right to left on the next row, so the needle never jumps far.
 const snake = (cells) => cells.sort((a, b) => a.y - b.y || (a.y % 2 ? b.x - a.x : a.x - b.x));
 const mirror = (cells) => snake(cells.map((c) => ({ ...c, x: COLS - 1 - c.x })));
 
-function place(rows, left, top, color) {
+function place(rows, left, threads, lift = 0) {
+  const top = Math.floor((ROWS - rows.length) / 2) - lift;
   const cells = [];
-  rows.forEach((row, y) => [...row].forEach((mark, x) => mark === '#' && cells.push({ x: left + x, y: top + y, color })));
+  rows.forEach((row, y) => [...row].forEach((sign, x) => sign !== '.' && cells.push({ x: left + x, y: top + y, color: threads['#ox'.indexOf(sign)] })));
   return snake(cells);
 }
 
-function plan(cloth) {
-  const large = LARGE[cloth.center];
-  const center = place(large, Math.floor((COLS - large[0].length) / 2), Math.floor((ROWS - large.length) / 2), cloth.main);
+function plan({ center, threads, tree, treeThreads, lift }) {
+  const piece = NAQSH[center];
+  const left = place(NAQSH[tree], 2 + Math.floor((13 - NAQSH[tree][0].length) / 2), treeThreads);
+  const right = mirror(left);
 
-  const frame = [];
-  for (let x = 0; x < COLS / 2; x += 2) frame.push({ x, y: 0 }, { x, y: ROWS - 1 });
-  for (let y = 2; y < ROWS - 2; y += 2) frame.push({ x: 0, y });
+  const edge = [];
+  for (let x = 0; x <= COLS / 2; x += 2) edge.push({ x, y: 0 }, { x, y: ROWS - 1 });
+  for (let y = 2; y < ROWS - 1; y += 2) edge.push({ x: 0, y });
+  const color = treeThreads.at(-1);
 
-  const parts = [];
-  cloth.side.forEach((name, row) => {
-    const motif = place(SMALL[name], 2, 2 + row * 8, row === 1 ? cloth.second : cloth.main);
-    const edge = snake(frame.filter((c) => Math.min(2, Math.floor(c.y / 9)) === row).map((c) => ({ ...c, color: cloth.second })));
-    parts.push({ motif, edge }, { motif: name === 'bird' ? place(SMALL.bird.map((r) => [...r].reverse().join('')), 26, 2 + row * 8, motif[0].color) : mirror(motif), edge: mirror(edge) });
-  });
-  return { center, parts };
+  const parts = [left, right].flatMap((side, n) => [0, 1, 2].map((third) => {
+    const cut = (i) => Math.round((side.length * i) / 3);
+    const border = snake(edge.filter((c) => Math.min(2, Math.floor((c.y * 3) / ROWS)) === third).map((c) => ({ ...c, color })));
+    return { motif: side.slice(cut(third), cut(third + 1)), edge: n ? mirror(border).filter((c) => c.x > COLS / 2) : border };
+  }));
+  return { center: place(piece, Math.floor((COLS - piece[0].length) / 2), threads, lift), parts };
+}
+
+// A cross is two halves. The needle comes up bottom left and goes down top right,
+// travels behind the cloth, comes up bottom right and goes down top left.
+const GAP = 0.14;
+const half = (cell, second) => (second
+  ? [[cell.x + 1 - GAP, cell.y + 1 - GAP], [cell.x + GAP, cell.y + GAP]]
+  : [[cell.x + GAP, cell.y + 1 - GAP], [cell.x + 1 - GAP, cell.y + GAP]]);
+const part = (t, from, to) => Math.min(1, Math.max(0, (t - from) / (to - from)));
+const ease = (t) => (t < 0.5 ? 2 * t * t : 1 - 2 * (1 - t) ** 2);
+const between = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
+
+function line(g, from, to) {
+  g.beginPath();
+  g.moveTo(...from);
+  g.lineTo(...to);
+  g.stroke();
+}
+
+function sewn(g, cell, size, halves = 2) {
+  g.lineCap = 'round';
+  g.strokeStyle = cell.color;
+  if (cell.hole) {
+    g.lineWidth = Math.max(1.2, size * 0.08);
+    g.beginPath();
+    g.arc((cell.x + 0.5) * size, (cell.y + 0.5) * size, size * 0.17, 0, 7);
+    g.stroke();
+    return;
+  }
+  g.lineWidth = size * 0.24;
+  for (let i = 0; i < halves; i += 1) line(g, ...half(cell, i).map((p) => p.map((v) => v * size)));
 }
 
 class Cloth {
@@ -191,26 +377,28 @@ class Cloth {
     this.restart();
   }
 
-  // The needle stitches the center piece as a greeting.
+  // The center piece is there from the start. The needle sews its last stitches as a greeting.
   restart() {
     this.count = 0;
+    this.finished = null;
     this.open(0);
-    this.sew(this.plan.center, 2600);
+    this.add(this.plan.center.slice(0, -8));
+    this.sew(this.plan.center.slice(-8));
   }
 
   open(number) {
     this.number = number;
-    this.plan = plan(CLOTHS[number % CLOTHS.length]);
+    this.design = CLOTHS[number % CLOTHS.length];
+    this.plan = plan(this.design);
     this.done = [];
     this.queue = [];
     this.last = null;
-    this.tip = null;
     this.waiting = false;
     this.redraw();
-    document.documentElement.style.setProperty('--ground', CLOTHS[number % CLOTHS.length].ground);
+    document.documentElement.style.setProperty('--ground', this.design.ground);
   }
 
-  // A question was sent. The needle sews a little of the border, slowly, until the answer comes.
+  // A question was sent. The needle sews a little of the edge until the answer comes.
   wait() {
     const number = Math.floor(this.count / PER_CLOTH);
     if (number !== this.number) {
@@ -219,17 +407,18 @@ class Cloth {
     }
     this.finish();
     this.waiting = true;
-    const part = this.plan.parts[this.count % PER_CLOTH];
-    this.sew(part.edge.filter((c) => !this.done.includes(c)), 3500);
+    this.sew(this.plan.parts[this.count % PER_CLOTH].edge.filter((c) => !this.done.includes(c)));
   }
 
   // Proven answers become stitches. Without proof the needle leaves holes.
   answer(proven) {
     this.waiting = false;
-    const part = this.plan.parts[this.count % PER_CLOTH];
     this.finish();
+    const { motif } = this.plan.parts[this.count % PER_CLOTH];
+    const cells = proven ? motif : motif.map((c) => ({ ...c, hole: true }));
     this.count += 1;
-    this.sew(proven ? part.motif : part.motif.map((c) => ({ ...c, hole: true })), 1700);
+    if (this.count % PER_CLOTH === 0) this.finished = { number: this.number, design: this.design, cells: [...this.done, ...cells] };
+    this.sew(cells);
   }
 
   // Greetings, private questions and errors add nothing.
@@ -238,10 +427,10 @@ class Cloth {
     this.finish();
   }
 
-  sew(cells, time) {
+  sew(cells) {
     this.queue = cells.slice();
-    this.speed = cells.length / time;
-    this.owed = 0;
+    this.sewnNow = 0; // crosses since the needle started
+    this.time = 0; // inside the current cross
     this.before = 0;
     if (this.still.matches) return this.finish();
     cancelAnimationFrame(this.request);
@@ -251,39 +440,42 @@ class Cloth {
   add(cells) {
     const g = this.fabric.getContext('2d');
     for (const cell of cells) {
-      this.stitch(g, cell);
+      sewn(g, cell, this.unit);
       this.done.push(cell);
       this.last = cell;
     }
   }
 
+  // The next question does not wait for the needle: what is left gets sewn at once.
   finish() {
+    cancelAnimationFrame(this.request);
     this.add(this.queue);
     this.queue = [];
-    if (this.last && this.still.matches) this.tip = this.middle(this.last);
-    this.needle(0);
+    this.parked();
+  }
+
+  // The first crosses are slow enough to follow, then the hand finds its rhythm.
+  pace() {
+    return this.waiting ? 900 : Math.max(500, 1250 - this.sewnNow * 130);
   }
 
   frame(now) {
-    const passed = Math.min(60, this.before ? now - this.before : 16);
+    this.time += Math.min(60, this.before ? now - this.before : 16);
     this.before = now;
-    this.owed += passed * this.speed;
-    while (this.owed >= 1 && this.queue.length) {
+    while (this.queue.length && this.time >= this.pace()) {
+      this.time -= this.pace();
       this.add([this.queue.shift()]);
-      this.owed -= 1;
+      this.sewnNow += 1;
+      this.firstHalf = null;
     }
-    const goal = this.middle(this.queue[0] || this.last);
-    this.tip ??= goal;
-    const pull = 1 - 0.82 ** (passed / 16);
-    this.tip = [this.tip[0] + (goal[0] - this.tip[0]) * pull, this.tip[1] + (goal[1] - this.tip[1]) * pull];
-    const arrived = !this.queue.length && Math.hypot(goal[0] - this.tip[0], goal[1] - this.tip[1]) < 0.03;
-    const busy = !arrived || this.waiting;
-    this.needle(busy ? Math.abs(Math.sin(now / (this.waiting ? 320 : 130))) : 0);
-    if (busy) this.request = requestAnimationFrame(this.frame);
-  }
-
-  middle(cell) {
-    return cell ? [cell.x + 0.5, cell.y + 0.5] : [COLS / 2, ROWS / 2];
+    if (!this.queue.length) return this.parked();
+    const t = (this.time / this.pace()) * 2;
+    if (t >= 1 && this.firstHalf !== this.queue[0]) {
+      this.firstHalf = this.queue[0]; // the first half stays on the cloth
+      if (!this.firstHalf.hole) sewn(this.fabric.getContext('2d'), this.firstHalf, this.unit, 1);
+    }
+    this.move(this.queue[0], t >= 1, t % 1);
+    this.request = requestAnimationFrame(this.frame);
   }
 
   redraw() {
@@ -303,80 +495,136 @@ class Cloth {
       g.arc((cell.x + 0.5) * this.unit, (cell.y + 0.5) * this.unit, Math.max(0.9, this.unit * 0.075), 0, 7);
       g.fill();
     }
-    this.done.forEach((cell) => this.stitch(g, cell));
-    this.needle(0);
+    this.done.forEach((cell) => sewn(g, cell, this.unit));
+    this.firstHalf = null;
+    if (!this.queue.length) this.parked();
   }
 
-  stitch(g, cell) {
-    const size = this.unit;
-    const [x, y, gap] = [cell.x * size, cell.y * size, size * 0.16];
-    g.strokeStyle = cell.color;
-    g.lineCap = 'round';
-    if (cell.hole) {
-      g.lineWidth = Math.max(1.2, size * 0.08);
-      g.beginPath();
-      g.arc(x + size / 2, y + size / 2, size * 0.17, 0, 7);
-      g.stroke();
-      return;
-    }
-    g.lineWidth = size * 0.23;
-    g.beginPath();
-    g.moveTo(x + gap, y + size - gap);
-    g.lineTo(x + size - gap, y + gap);
-    g.moveTo(x + gap, y + gap);
-    g.lineTo(x + size - gap, y + size - gap);
-    g.stroke();
-  }
-
-  // lift: 0 = the tip is in the cloth, 1 = pulled up.
-  needle(lift) {
+  // Half a cross at the moment t (0 to 1): up through the cloth, turn around, down through the cloth, pull the thread.
+  move(cell, second, t) {
     const g = this.front.getContext('2d');
     const u = this.unit;
     g.clearRect(0, 0, COLS * u, ROWS * u);
-    if (!this.last && !this.tip) return;
-    const [tx, ty] = this.tip || this.middle(this.last);
-    const [lx, ly] = this.middle(this.last || this.queue[0]).map((v) => v * u);
-    const side = tx > COLS * 0.78 ? -1 : 1;
-    const up = ty > ROWS * 0.24 ? -1 : 1;
-    const [ax, ay] = [0.62 * side, 0.785 * up];
-    const length = Math.max(48, u * 5.4);
-    const off = 3 + lift * u * 1.2;
-    const [x, y] = [tx * u + ax * off, ty * u + ay * off];
-    const [ex, ey] = [x + ax * length, y + ay * length];
-    const [qx, qy] = [ex - ax * 8, ey - ay * 8];
-    const [nx, ny] = [-ay * 4.2, ax * 4.2];
+    const [from, to] = half(cell, second).map((p) => p.map((v) => v * u));
+    const length = Math.max(46, u * 5.4);
+    // The needle stands away from the nearest edge, so it is never cut off.
+    const angle = Math.atan2(cell.y < 6 ? 1 : -1, cell.x > COLS - 6 ? -0.62 : 0.62);
+    const at = (point, far, a = angle) => [point[0] + Math.cos(a) * far, point[1] + Math.sin(a) * far];
+
+    const up = ease(part(t, 0, 0.24));
+    const turn = ease(part(t, 0.24, 0.6));
+    const down = ease(part(t, 0.6, 0.82));
+    const pull = ease(part(t, 0.82, 1));
+
+    if (up < 1) {
+      this.needle(g, from, at(from, length * up), { eye: false, point: true });
+      this.behind(g, from, at(from, -length * (1 - up)));
+    } else if (turn < 1) {
+      const middle = at(between(from, to, turn), length / 2);
+      const now = angle + Math.PI * turn;
+      const eye = at(middle, -length / 2, now);
+      if (!cell.hole) this.thread(g, cell.color, from, eye, 0.5 + turn * 0.5);
+      this.needle(g, eye, at(middle, length / 2, now), { eye: true, point: true });
+    } else if (down < 1) {
+      const eye = at(to, length * (1 - down));
+      if (!cell.hole) this.thread(g, cell.color, from, eye, 1);
+      this.behind(g, to, at(to, -length * down));
+      this.needle(g, eye, to, { eye: true, point: false });
+    } else if (!cell.hole) this.thread(g, cell.color, from, to, 1 - pull);
+  }
+
+  // Loose thread hangs in a curve. slack 0 = pulled tight.
+  thread(g, color, from, to, slack) {
+    const hang = this.unit * 2.6 * slack;
+    const side = to[0] >= from[0] ? 1 : -1;
+    g.strokeStyle = color;
+    g.lineCap = 'round';
+    g.lineWidth = this.unit * (0.24 - 0.1 * Math.min(1, slack * 2));
+    g.beginPath();
+    g.moveTo(...from);
+    g.bezierCurveTo(from[0] - side * hang * 0.7, from[1] + hang * 0.5, to[0] + side * hang * 0.8, to[1] + hang * 0.9, ...to);
+    g.stroke();
+  }
+
+  // The part of the needle behind the cloth shines through a little.
+  behind(g, hole, end) {
+    g.strokeStyle = 'rgba(0,0,0,.2)';
+    g.lineCap = 'round';
+    g.lineWidth = this.unit * 0.3;
+    line(g, hole, end);
+  }
+
+  // Draws what is above the cloth. A side without its eye or point ends in the hole.
+  needle(g, eye, tip, { eye: hasEye, point }) {
+    const long = Math.hypot(tip[0] - eye[0], tip[1] - eye[1]);
+    if (long < 2) return;
+    const [ax, ay] = [(tip[0] - eye[0]) / long, (tip[1] - eye[1]) / long];
+    const wide = Math.max(3, this.unit * 0.25);
+    const [nx, ny] = [-ay * wide, ax * wide];
     g.lineCap = g.lineJoin = 'round';
-
     g.strokeStyle = 'rgba(0,0,0,.28)';
-    g.lineWidth = 5;
-    g.beginPath();
-    g.moveTo(x + 4, y + 6);
-    g.lineTo(ex + 6, ey + 10);
-    g.stroke();
+    g.lineWidth = wide * 1.4;
+    line(g, hasEye ? [eye[0] + 4, eye[1] + 7] : eye, point ? [tip[0] + 4, tip[1] + 7] : tip);
 
-    g.strokeStyle = (this.last || this.queue[0]).color;
-    g.lineWidth = Math.max(1.5, u * 0.09);
+    const end = point ? 0 : 0.55;
     g.beginPath();
-    g.moveTo(lx, ly);
-    g.bezierCurveTo(lx - side * u * 2.2, ly + u * 2.2, qx + side * u * 2.6, qy + u * (3 - lift * 1.8), qx, qy);
-    g.quadraticCurveTo(qx + side * u * 1.3, qy - u * 0.4, qx + side * u * 1.5, qy + u * 1.3);
-    g.stroke();
-
-    g.beginPath();
-    g.moveTo(x, y);
-    g.lineTo(ex + nx, ey + ny);
-    g.quadraticCurveTo(ex + ax * 7, ey + ay * 7, ex - nx, ey - ny);
+    g.moveTo(eye[0] + nx, eye[1] + ny);
+    g.lineTo(tip[0] + nx * end, tip[1] + ny * end);
+    g.lineTo(tip[0] - nx * end, tip[1] - ny * end);
+    g.lineTo(eye[0] - nx, eye[1] - ny);
+    if (hasEye) g.quadraticCurveTo(eye[0] - ax * wide * 2, eye[1] - ay * wide * 2, eye[0] + nx, eye[1] + ny);
     g.closePath();
     g.fillStyle = '#f5c542';
     g.fill();
     g.strokeStyle = '#5c3d00';
-    g.lineWidth = 1.3;
+    g.lineWidth = 1.2;
     g.stroke();
-    g.lineWidth = 2.3;
-    g.beginPath();
-    g.moveTo(ex - ax * 11, ey - ay * 11);
-    g.lineTo(ex - ax * 4, ey - ay * 4);
-    g.stroke();
+    if (hasEye && long > wide * 5) {
+      g.lineWidth = wide * 0.6;
+      line(g, [eye[0] + ax * wide * 0.6, eye[1] + ay * wide * 0.6], [eye[0] + ax * wide * 2.6, eye[1] + ay * wide * 2.6]);
+    }
+  }
+
+  // Nothing to sew: the needle rests on the cloth, still threaded.
+  parked() {
+    const g = this.front.getContext('2d');
+    const u = this.unit;
+    g.clearRect(0, 0, COLS * u, ROWS * u);
+    if (!this.last) return;
+    const end = [(this.last.x + 0.5) * u, (this.last.y + 0.5) * u];
+    const x = this.last.x > COLS - 9 ? -1 : 1;
+    const y = this.last.y > ROWS - 7 ? -1 : 1;
+    const eye = [end[0] + x * u * 1.6, end[1] + y * u * 1.2];
+    if (!this.last.hole) this.thread(g, this.last.color, end, eye, 0.5);
+    this.needle(g, eye, [eye[0] + x * u * 4.4, eye[1] + y * u * 2.7], { eye: true, point: true });
+  }
+
+  // The finished cloth as a picture, with the maker and the source of the naqsh written under it.
+  picture(left, right) {
+    const [size, margin] = [38, 96];
+    const canvas = document.createElement('canvas');
+    canvas.width = COLS * size + margin * 2;
+    canvas.height = ROWS * size + margin * 2 + 130;
+    const g = canvas.getContext('2d');
+    g.fillStyle = this.finished.design.ground;
+    g.fillRect(0, 0, canvas.width, canvas.height);
+    g.fillStyle = 'rgba(255,255,255,.09)';
+    for (let y = 8; y < canvas.height; y += 16) for (let x = 8; x < canvas.width; x += 16) g.fillRect(x, y, 2.5, 2.5);
+    g.save();
+    g.translate(margin, margin);
+    this.finished.cells.forEach((cell) => sewn(g, cell, size));
+    g.restore();
+    g.fillStyle = '#fff';
+    const write = (lines, x, align) => {
+      g.textAlign = align;
+      lines.forEach((text, i) => {
+        g.font = `${i ? 400 : 600} ${i ? 27 : 36}px 'Readex Pro', system-ui, sans-serif`;
+        g.fillText(text, x, ROWS * size + margin * 2 + 20 + i * 46);
+      });
+    };
+    write(left, margin, 'left');
+    write(right, canvas.width - margin, 'right');
+    return new Promise((resolve) => { canvas.toBlob(resolve, 'image/png'); });
   }
 }
 
@@ -449,9 +697,10 @@ const TEXT = {
     slow: 'That was many questions in one minute. Please wait a little and ask again.',
     resting: 'I cannot answer right now. Everything I know about Tariq is on one page:', facts: 'All facts',
     progress: (left) => (left === PER_CLOTH ? 'Six questions finish a cloth' : left === 1 ? 'One more question finishes this cloth' : `${left} more questions finish this cloth`),
-    finished: 'The cloth is finished. The next question starts a new one',
+    finished: 'The cloth is finished. Save it, or ask again to start a new one',
     made: 'Designed and built by Tariq Sharia with AI-assisted development.', saved: 'Conversations are not saved.', source: 'Code',
-    cloth: 'The embroidery. Each proven answer adds a stitched motif.',
+    cloth: 'The embroidery. Each proven answer adds stitches.',
+    asked: 'You asked', from: 'Illustration from', tirazain: 'Tirazain', save: 'Save the tatreez', saveLast: 'Save the finished one', by: 'Tariq Sharia, software developer',
   },
   ar: {
     title: 'غرزة: أسئلة عن عمل طارق',
@@ -463,9 +712,10 @@ const TEXT = {
     slow: 'وصلت أسئلة كثيرة في دقيقة واحدة. يُرجى الانتظار قليلًا ثم السؤال من جديد.',
     resting: 'لا أستطيع الإجابة الآن. كل ما أعرفه عن طارق موجود في صفحة واحدة:', facts: 'كل المعلومات',
     progress: (left) => (left === PER_CLOTH ? 'ستة أسئلة تُكمل القطعة' : left === 1 ? 'سؤال واحد يُكمل القطعة' : left === 2 ? 'سؤالان يُكملان القطعة' : `${left} أسئلة تُكمل القطعة`),
-    finished: 'اكتملت القطعة. السؤال التالي يبدأ قطعة جديدة',
+    finished: 'اكتملت القطعة. يمكنكم حفظها، والسؤال التالي يبدأ قطعة جديدة',
     made: 'من تصميم طارق وتطويره، بمساعدة أدوات الذكاء الاصطناعي.', saved: 'لا نحفظ المحادثات.', source: 'الشيفرة المصدرية',
-    cloth: 'التطريز. كل إجابة مثبتة تضيف وحدة مطرّزة.',
+    cloth: 'التطريز. كل إجابة مثبتة تضيف غرزًا.',
+    asked: 'سؤالكم', from: 'صورة من', tirazain: 'طرازين', save: 'حفظ التطريز', saveLast: 'حفظ القطعة المكتملة', by: 'Tariq Sharia, software developer',
   },
 };
 
@@ -534,9 +784,14 @@ function proofList(proof) {
   return [list, button];
 }
 
+// The question stays clearly above its answer.
+function asked(question) {
+  return make('div', { class: 'asked' }, make('p', { class: 'label' }, TEXT[lang].asked), make('p', { class: 'words', dir: 'auto' }, question));
+}
+
 function answerParts({ question, reply }, fresh) {
   const t = TEXT[lang];
-  const parts = [make('p', { class: 'asked', dir: 'auto' }, question)];
+  const parts = [asked(question)];
   if (reply.kind === 'slow') return [...parts, make('p', { class: 'said' }, t.slow)];
   if (reply.kind === 'resting') return [...parts, make('p', { class: 'said' }, t.resting, ' ', make('a', { href: `/facts?lang=${lang}` }, t.facts))];
   return [...parts, say(reply.answer, fresh), ...sourceLinks(reply.proof), ...proofList(reply.proof)];
@@ -581,11 +836,15 @@ function draw(fresh = false) {
   $('facts').href = `/facts?lang=${lang}`;
   $('other').lang = lang === 'ar' ? 'en' : 'ar';
 
+  $('naqsh').textContent = cloth.design[lang];
+  $('save').hidden = !cloth.finished;
+  $('save').textContent = cloth.finished?.number === cloth.number ? t.save : t.saveLast;
+
   const left = PER_CLOTH - (cloth.count % PER_CLOTH);
   $('progress').textContent = cloth.count && left === PER_CLOTH ? t.finished : t.progress(left);
 
   $('answer').classList.remove('only-proof');
-  if (busy) $('answer').replaceChildren(make('p', { class: 'said waiting', dir: 'auto' }, busy.question), thinking());
+  if (busy) $('answer').replaceChildren(asked(busy.question), thinking());
   else if (shown < 0) $('answer').replaceChildren(make('p', { class: 'said' }, t.hello), make('p', { class: 'promise' }, t.promise));
   else $('answer').replaceChildren(...answerParts(turns[shown], fresh));
   $('answer').scrollTop = 0;
@@ -681,6 +940,16 @@ $('other').onclick = () => {
   history.replaceState(null, '', `?lang=${lang}`);
   draw();
 };
+$('save').onclick = async () => {
+  const { design, number } = cloth.finished;
+  await document.fonts.load("600 36px 'Readex Pro'");
+  const picture = await cloth.picture([`Ghurza · ${TEXT.en.by}`, location.host], ['Palestinian tatreez', `${design.en.replace(/\.$/, '')} · Illustration from Tirazain.com`]);
+  const link = make('a', { href: URL.createObjectURL(picture), download: `ghurza-tatreez-${number + 1}.png` });
+  document.body.append(link); // some browsers only follow a link that is on the page
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(link.href), 60000);
+};
 addEventListener('resize', fit);
 document.fonts.ready.then(fit);
 draw();
@@ -696,7 +965,13 @@ draw();
   </nav>
 </header>
 <main>
-  <div id="cloth" role="img" aria-label="The embroidery"><canvas></canvas><canvas></canvas></div>
+  <figure>
+    <div id="cloth" role="img" aria-label="The embroidery"><canvas></canvas><canvas></canvas></div>
+    <figcaption>
+      <p><span id="naqsh"></span> <span data-t="from">Illustration from</span> <a href="https://tirazain.com" target="_blank" rel="noopener" data-t="tirazain">Tirazain</a></p>
+      <button type="button" id="save" hidden>Save the tatreez</button>
+    </figcaption>
+  </figure>
   <section id="talk">
     <div id="answer" aria-live="polite"><noscript>Ghurza needs JavaScript. You can write to Tariq: t.sharia2000@gmail.com</noscript></div>
     <div id="turns" hidden>

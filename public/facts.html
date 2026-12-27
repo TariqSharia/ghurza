@@ -36,19 +36,25 @@ nav button, #turns button, .more { min-height: 40px; padding: 0; border: 0; back
 /* A wide screen: everything fits the window. The answer is the focus, the needle works beside it. */
 .chat { height: 100vh; height: 100dvh; min-height: 540px; }
 .chat main { flex: 1; min-height: 0; padding: 8px 32px; display: flex; align-items: center; justify-content: center; gap: 32px; }
-#cloth { position: relative; flex: none; width: min(40%, calc((100vh - 200px) * 35 / 27)); aspect-ratio: 35 / 27; }
+figure { flex: none; margin: 0; width: min(40%, calc((100vh - 290px) * 49 / 31)); }
+#cloth { position: relative; aspect-ratio: 49 / 31; }
 #cloth canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
 [dir=rtl] #cloth canvas { transform: scaleX(-1); }
+figcaption { min-height: 44px; margin-top: 8px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 18px; font-size: 14px; line-height: 1.45; }
+figcaption p { flex: 1 1 200px; margin: 0; }
+figcaption a { color: #fff; text-underline-offset: 4px; }
+#save { flex: none; min-height: 44px; padding: 6px 22px; border: 0; border-radius: 22px; background: #fff; color: var(--ink); font-size: 16px; font-weight: 600; }
 
 #talk { flex: 1; max-width: 1100px; height: 100%; padding: 22px 36px; display: flex; flex-direction: column; justify-content: center; background: #fff; color: var(--ink); border-radius: 28px; border-start-start-radius: 4px; }
 #talk :focus-visible { outline-color: var(--ink); }
 #answer { flex: 0 1 auto; max-height: 100%; min-height: 0; overflow-y: auto; scrollbar-width: thin; }
 #talk p { margin: 0; overflow-wrap: break-word; }
 #talk a { color: var(--thread); text-underline-offset: 5px; text-decoration-thickness: 1.5px; }
-.asked { color: var(--soft); font-size: 18px; margin-bottom: 10px !important; }
+.asked { margin-bottom: 14px; padding-bottom: 12px; border-bottom: 1.5px dashed var(--thread); }
+.label { color: var(--soft); font-size: 15px; }
+.words { color: var(--thread); font-size: 26px; font-weight: 600; line-height: 1.35; text-wrap: balance; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
 .said { font-size: var(--say, 34px); font-weight: 400; line-height: 1.32; text-wrap: pretty; }
 [lang=ar] .said { line-height: 1.55; }
-.waiting { color: var(--soft); }
 .only-proof > .said, .only-proof > .links, .tight:not(.only-proof) > .proof, .spare { display: none; }
 .tight > .spare { display: revert; }
 .promise { margin-top: 16px !important; font-size: 19px; }
@@ -100,6 +106,10 @@ footer a { color: #fff; line-height: 40px; text-underline-offset: 4px; }
   #ideas button { white-space: nowrap; min-height: 40px; font-size: 15px; padding: 4px 16px; }
   #question, #send { height: 46px; }
   footer a { line-height: 34px; }
+  #talk { padding-block: 12px; }
+  .asked { display: flex; align-items: baseline; gap: 10px; margin-bottom: 8px; padding-bottom: 6px; }
+  .label { flex: none; font-size: 14px; }
+  .words { font-size: 20px; -webkit-line-clamp: 1; }
 }
 
 @media (max-width: 980px) {
@@ -108,7 +118,8 @@ footer a { color: #fff; line-height: 40px; text-underline-offset: 4px; }
   header p { grid-column: 1 / -1; grid-row: 2; text-align: start; font-size: 15px; }
   nav { gap: 18px; }
   .chat main { flex-direction: column; justify-content: flex-start; gap: 14px; padding: 8px 18px; }
-  #cloth { width: min(100%, 520px, 50vh); }
+  figure { width: min(100%, 520px, 56vh); }
+  .words { font-size: 20px; }
   #talk { flex: none; width: 100%; max-width: 620px; height: auto; padding: 18px 20px; border-radius: 26px; border-start-start-radius: 4px; }
   #answer { overflow: visible; max-height: none; }
   .only-proof > .said, .only-proof > .links { display: revert; }
