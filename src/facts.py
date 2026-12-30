@@ -47,7 +47,7 @@ FACTS = [
     ("ets-13", "ets", "Tools used in client work: REST APIs, SOA services, SharePoint, Postman, Jira, SQL Server, Oracle, MySQL, Appian and Kony."),
     ("pro-1", "proficien", "Built the core backend modules of Tendopost, a multi-tenant cold-email SaaS: authentication, campaigns, contacts and email sending, with NestJS and PostgreSQL."),
     ("pro-2", "proficien", "Built an email-provider layer that supports several providers, including a user's own SMTP, without changing the campaign code."),
-    ("pro-3", "proficien", "Designed the PostgreSQL schema, and built background sending with queues, retries and rate limits."),
+    ("pro-3", "proficien", "Designed the PostgreSQL schema with Drizzle, and built background sending with BullMQ queues, retries and rate limits."),
     ("pro-4", "proficien", "Deployed the product on a Linux VPS with Docker and Nginx, with CI/CD through GitHub Actions."),
     ("cfp-1", "cfp", "Taught workshops in Python, React Native and web development, and mentored students through project-based coding camps for three years."),
     ("blue-1", "blue", "Built 9 responsive web pages and helped with backend integration on enterprise web applications."),

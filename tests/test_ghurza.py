@@ -155,3 +155,20 @@ def test_own_project_tools_are_never_shown_as_client_work():
         "He built the backend of Tendopost with NestJS during his internship.",
     ):
         assert not ghurza.says_wrong_place(right)
+
+
+def test_a_project_is_shown_only_with_its_own_tools():
+    for wrong in (
+        "He uses NestJS and BullMQ job queues in his personal projects like Braid and Namliyeh.",
+        "He used Next.js in his own projects like Braid and Namliyeh.",
+        "He built the core backend modules of Tendopost with NestJS and Express.",
+    ):
+        assert ghurza.says_wrong_project(wrong), wrong
+    for right in (
+        "He built Braid with NestJS, PostgreSQL, Next.js and Docker.",
+        "Namliyeh is built with React, TypeScript, Supabase and PowerSync.",
+        "He built Tendopost with NestJS and PostgreSQL, and also made Braid and Namliyeh.",
+        "He deployed Tendopost on a Linux VPS with Docker and Nginx.",
+        "He knows Angular from the internship and own projects.",
+    ):
+        assert not ghurza.says_wrong_project(right), right
