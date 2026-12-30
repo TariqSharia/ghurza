@@ -180,6 +180,7 @@ def test_years_of_the_career_are_never_years_with_a_tool():
         "He has four years of Node.js experience.",
         "He has 4+ years with Docker.",
         "He has used PostgreSQL since 2022.",
+        "He has worked with Appian since 2023, when he became an Appian Associate Developer.",
         "لديه أكثر من 4 سنوات من الخبرة في NestJS.",
         "لديه أكثر من أربع سنوات خبرة في Docker.",
         "لديه أكثر من ٤ سنوات خبرة في React.",
