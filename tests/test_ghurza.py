@@ -172,3 +172,26 @@ def test_a_project_is_shown_only_with_its_own_tools():
         "He knows Angular from the internship and own projects.",
     ):
         assert not ghurza.says_wrong_project(right), right
+
+
+def test_years_of_the_career_are_never_years_with_a_tool():
+    for wrong in (
+        "He has over 4 years of experience with NestJS from his internship and own projects.",
+        "He has four years of Node.js experience.",
+        "He has 4+ years with Docker.",
+        "He has used PostgreSQL since 2022.",
+        "لديه أكثر من 4 سنوات من الخبرة في NestJS.",
+        "لديه أكثر من أربع سنوات خبرة في Docker.",
+        "لديه أكثر من ٤ سنوات خبرة في React.",
+    ):
+        assert ghurza.says_wrong_time(wrong), wrong
+    for right in (
+        "He has over 4 years of experience building and supporting business applications.",
+        "He maintained the Future Rize website for over five years, with three rebuilds to Laravel.",
+        "He taught Python and React Native workshops for three years.",
+        "لديه أكثر من 4 سنوات من الخبرة في تطوير تطبيقات الأعمال.",
+        "He uses NestJS in his internship and own projects.",
+    ):
+        assert not ghurza.says_wrong_time(right), right
+    out = checked(reply("He uses NestJS in his internship and own projects. He has over 4 years of experience with NestJS.", ["cv-4", "cv-1"]), "en")
+    assert out["answer"] == "He uses NestJS in his internship and own projects."

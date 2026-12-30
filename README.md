@@ -23,7 +23,7 @@ pip install fastapi pytest httpx
 python -m pytest -q
 ```
 
-`tests/questions.json` holds 43 questions in English and Arabic. The Score workflow asks them on the live page and counts the right answers.
+`tests/questions.json` holds 45 questions in English and Arabic. The Score workflow asks them on the live page and counts the right answers.
 
 ## The naqsh
 
