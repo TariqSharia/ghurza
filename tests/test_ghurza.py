@@ -162,6 +162,8 @@ def test_a_project_is_shown_only_with_its_own_tools():
         "He uses NestJS and BullMQ job queues in his personal projects like Braid and Namliyeh.",
         "He used Next.js in his own projects like Braid and Namliyeh.",
         "He built the core backend modules of Tendopost with NestJS and Express.",
+        "He used it in the Code for Palestine workshops and in the Blue Ltd. internship.",
+        "He used Angular in the internship at Blue Ltd.",
     ):
         assert ghurza.says_wrong_project(wrong), wrong
     for right in (
@@ -170,6 +172,7 @@ def test_a_project_is_shown_only_with_its_own_tools():
         "He built Tendopost with NestJS and PostgreSQL, and also made Braid and Namliyeh.",
         "He deployed Tendopost on a Linux VPS with Docker and Nginx.",
         "He knows Angular from the internship and own projects.",
+        "At Blue Ltd. he built 9 responsive web pages.",
     ):
         assert not ghurza.says_wrong_project(right), right
 

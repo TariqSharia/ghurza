@@ -197,8 +197,13 @@ _NAME = rf"(?:the )?(?:{'|'.join(PROJECT_TOOLS)})(?: web app)?"
 EXAMPLES = re.compile(rf"(?:like|such as|including|مثل)\s+({_NAME}(?:(?:,? and |, | و\s?|، ){_NAME})*)")
 
 
+USED_IT = re.compile(r"\bus(?:es|ed|ing) (?:it|them)\b|استخدمه|استخدمها|يستخدمه|يستخدمها", re.I)
+
+
 def says_wrong_project(sentence: str) -> bool:
     """A tool named together with a project must be a tool of that project."""
+    if "Blue" in sentence and (_tools(sentence) or USED_IT.search(sentence)):
+        return True  # the record names no tools for that internship
     tools, named = _tools(sentence), [name for name in PROJECT_TOOLS if name in sentence]
     if not tools or not named:
         return False
