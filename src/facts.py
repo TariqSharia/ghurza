@@ -3,14 +3,14 @@
 To change what it knows, change this file. Nothing private belongs here: the page is public.
 """
 
-UPDATED = "2026-12-27"
+UPDATED = "2026-12-30"
 EMAIL = "t.sharia2000@gmail.com"
 
 # Where a fact comes from: name, period and links shown under an answer.
 SOURCES = {
     "cv": {"name": "CV"},
     "ets": {"name": "Experts Turnkey Solutions", "period": "Jul 2022 to present"},
-    "proficien": {"name": "Proficien (internship)", "period": "Apr to Jun 2026"},
+    "proficien": {"name": "Proficien (part-time internship)", "period": "Apr to Jun 2026"},
     "cfp": {"name": "Code for Palestine", "period": "Jul 2018 to Jul 2021"},
     "blue": {"name": "Blue Ltd. (internship)", "period": "Jul to Aug 2021"},
     "braid": {"name": "Braid", "period": "Oct 2026 to present", "live": "https://braid.t-sharia2000.workers.dev", "code": "https://github.com/TariqSharia/Braid"},
@@ -23,22 +23,28 @@ SOURCES = {
 
 # id, source, text
 FACTS = [
-    ("cv-1", "cv", "Software developer with over 4 years of experience delivering enterprise applications, system integrations and production support for major regional clients."),
+    ("cv-1", "cv", "Software developer with over 4 years of experience building and supporting business applications for major regional clients, including integrations, SQL and production support."),
     ("cv-2", "cv", "Based in Ramallah, Palestine."),
     ("cv-3", "cv", "Languages: Arabic (native), English (fluent), German (intermediate), Hebrew (basic)."),
     ("cv-4", "cv", "Main backend tools: Node.js, NestJS, Express and BullMQ job queues; also Laravel and FastAPI."),
     ("cv-5", "cv", "Programming languages: TypeScript, JavaScript and SQL; also Python, PHP and C#."),
-    ("cv-6", "cv", "Databases: PostgreSQL, SQL Server, Oracle, Firebase; Drizzle ORM."),
+    ("cv-6", "cv", "Databases: SQL Server, Oracle and MySQL in client work; PostgreSQL, Firebase and Drizzle ORM in the internship and own projects."),
     ("cv-7", "cv", "DevOps: Docker, Nginx, Linux VPS, CI/CD with GitHub Actions, Git."),
     ("cv-8", "cv", "Frontend: React and Next.js; also Angular, HTML and CSS."),
     ("cv-9", "cv", "Low-code platforms: Appian (Senior Certified) and Kony Temenos."),
     ("ets-1", "ets", "Delivered around 30 applications and change requests for major regional clients (including Kahramaa, Al-Quds Bank, AIB and Jordan Kuwait Bank), serving hundreds of end users."),
-    ("ets-2", "ets", "Owns production support end to end: finds and fixes problems directly in live systems, sometimes working several days on one critical ticket until it is resolved."),
+    ("ets-2", "ets", "Owns production support end to end: finds root causes in live systems, fixes them, and stays on critical tickets until they are resolved."),
     ("ets-3", "ets", "Acts as a point of contact for clients, sets up production environments, and follows up with delivery teams."),
     ("ets-4", "ets", "Designs and integrates REST APIs and SQL data models, and builds process automation on Appian and Kony."),
     ("ets-5", "ets", "Leads and mentors multiple junior developers: assigns tasks, reviews work and guides delivery."),
     ("ets-6", "ets", "Writes handover manuals for developers, production deployment guides and short client manuals."),
     ("ets-7", "ets", "Asked regularly by teammates, including senior developers, to help solve difficult technical problems."),
+    ("ets-8", "ets", "Integrates business applications with client systems, including SharePoint and SOA services, through APIs and SQL; built an API for an internal audit team to trace request logs."),
+    ("ets-9", "ets", "Handles client issues by phone, email, Jira and ITSM tickets, and on site at client offices."),
+    ("ets-10", "ets", "Traced a record missing from a 40,000-row Excel export at a major client to a batching bug that overwrote rows, and fixed it; the export is still in use today."),
+    ("ets-11", "ets", "Replaced a database view with Appian record relationships: faster search, fewer queries and less code."),
+    ("ets-12", "ets", "Redesigned parent and child records to work on one screen, now common practice in the team."),
+    ("ets-13", "ets", "Tools used in client work: REST APIs, SOA services, SharePoint, Postman, Jira, SQL Server, Oracle, MySQL, Appian and Kony."),
     ("pro-1", "proficien", "Built the core backend modules of Tendopost, a multi-tenant cold-email SaaS: authentication, campaigns, contacts and email sending, with NestJS and PostgreSQL."),
     ("pro-2", "proficien", "Built an email-provider layer that supports several providers, including a user's own SMTP, without changing the campaign code."),
     ("pro-3", "proficien", "Designed the PostgreSQL schema, and built background sending with queues, retries and rate limits."),

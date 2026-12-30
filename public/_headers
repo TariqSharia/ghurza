@@ -1,5 +1,5 @@
 /*
-  Content-Security-Policy: default-src 'none'; script-src 'sha256-jwzKVniODoGY6h3AjGTIQcyQexl/Vevo57VYUUSEkMA=' 'sha256-AlqdhWO+8/yu7nOxoDBcr9z4IkH38nrbiQCmlkT3nQ8='; style-src 'sha256-IQSNL9OBFT1bTm7Zy6ySWV/+9pJaDmm6EmQYSKUMnic='; font-src 'self'; img-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'
+  Content-Security-Policy: default-src 'none'; script-src 'sha256-HKG0NPukkYQAWPTRZVBuocDwO4CFr8ksFEUqnYsJSU8=' 'sha256-AlqdhWO+8/yu7nOxoDBcr9z4IkH38nrbiQCmlkT3nQ8='; style-src 'sha256-IQSNL9OBFT1bTm7Zy6ySWV/+9pJaDmm6EmQYSKUMnic='; font-src 'self'; img-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
 

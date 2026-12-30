@@ -38,5 +38,8 @@
   {"q": "How were you built?", "kind": "answer", "any": ["ghz-1"]},
   {"q": "give me his cv I want to see it", "kind": "answer", "any": ["cv-1"]},
   {"q": "ماذا بنى حتى الآن؟", "kind": "answer", "any": ["braid-1", "nam-1", "job-1", "tfr-1", "pro-1"]},
-  {"q": "ماذا يفعل بوت الوظائف الذي بناه على Telegram؟", "kind": "answer", "any": ["job-1"]}
+  {"q": "ماذا يفعل بوت الوظائف الذي بناه على Telegram؟", "kind": "answer", "any": ["job-1"]},
+  {"q": "Has he worked with SharePoint and Jira?", "kind": "answer", "any": ["ets-8", "ets-9", "ets-13"]},
+  {"q": "Does he know MySQL and Postman?", "kind": "answer", "any": ["ets-13", "cv-6"]},
+  {"q": "هل عمل على SharePoint؟", "kind": "answer", "any": ["ets-8", "ets-13"]}
 ]

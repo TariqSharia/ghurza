@@ -64,7 +64,7 @@ CV_FACTS = ["cv-1", "cv-2", "ets-5", "pro-1", "braid-1", "nam-1", "job-1"]
 TOOLS = """AWS Azure GCP Kubernetes Terraform Java Spring Kotlin Swift Golang Rust Ruby Rails Scala C++ C# .NET PHP Laravel Django
 Flask FastAPI Python TypeScript JavaScript Node.js NestJS Express React Vue Angular Svelte Next.js GraphQL REST MongoDB MySQL PostgreSQL
 Redis Elasticsearch Kafka RabbitMQ BullMQ Oracle Firebase Supabase PowerSync Drizzle Docker Nginx Linux Jenkins GitHub GitLab Appian Kony
-Salesforce SAP Flutter Android iOS TensorFlow PyTorch LangChain OpenAI Tableau Snowflake Spark""".split()
+SharePoint Jira Postman Salesforce SAP Flutter Android iOS TensorFlow PyTorch LangChain OpenAI Tableau Snowflake Spark""".split()
 
 
 def language(text: str) -> str:
