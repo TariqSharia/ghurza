@@ -140,3 +140,18 @@ def test_only_the_unproven_sentence_is_left_out():
 def test_a_very_long_answer_stops_at_a_whole_sentence():
     out = checked(reply("He leads and mentors junior developers in his current job. " * 20, ["ets-5"]), "en")
     assert len(out["answer"]) <= ghurza.LONGEST and out["answer"].endswith("job.")
+
+
+def test_own_project_tools_are_never_shown_as_client_work():
+    wrong = "In his main work, he builds backend applications with Node.js, NestJS and Express."
+    assert ghurza.says_wrong_place(wrong)
+    assert ghurza.says_wrong_place("يستخدم Docker في عمله مع العملاء.")
+    out = checked(reply("Yes, he uses BullMQ and Express. " + wrong, ["cv-4"]), "en")
+    assert out["answer"] == "Yes, he uses BullMQ and Express."
+    for right in (
+        "He uses MySQL and Postman in client work.",
+        "He connects client systems with SharePoint, and handles issues in Jira at work.",
+        "He uses Oracle in client work, and PostgreSQL in his own projects.",
+        "He built the backend of Tendopost with NestJS during his internship.",
+    ):
+        assert not ghurza.says_wrong_place(right)
