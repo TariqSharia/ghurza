@@ -199,3 +199,9 @@ def test_years_of_the_career_are_never_years_with_a_tool():
         assert not ghurza.says_wrong_time(right), right
     out = checked(reply("He uses NestJS in his internship and own projects. He has over 4 years of experience with NestJS.", ["cv-4", "cv-1"]), "en")
     assert out["answer"] == "He uses NestJS in his internship and own projects."
+
+
+def test_the_dot_in_ltd_does_not_cut_a_sentence():
+    text = "The record does not count years for React. He used it in the Blue Ltd. internship, and he built Namliyeh with React. He also teaches."
+    out = checked(reply(text, ["nam-1", "cfp-1"]), "en")
+    assert out["answer"] == "The record does not count years for React. He also teaches."

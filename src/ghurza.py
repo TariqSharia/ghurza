@@ -156,7 +156,7 @@ NUMBER = re.compile(r"\d+")
 MORE_THAN = re.compile(rf"(?:\b(?:over|more than|above|at least)|أكثر من|ما يزيد عن|تزيد عن|يزيد عن|تزيد على|يزيد على|نحو أكثر من)\s+(\d+|{'|'.join(WORDS)})\b", re.I)
 FOUR_YEARS = re.compile(r"\b(4|four)\s+(years|سنوات)", re.I)
 OVER_30 = re.compile(r"\b(?:over|more than) 30\b|أكثر من (?:30|٣٠)")
-SENTENCE = re.compile(r"(?<=[.!?؟])\s+")
+SENTENCE = re.compile(r"(?<=[.!?؟])(?<!Ltd\.)\s+")  # "Blue Ltd." does not end a sentence
 WESTERN = str.maketrans("٠١٢٣٤٥٦٧٨٩", "0123456789", ",٬")
 TOOL = re.compile(rf"(?<![\w.])({'|'.join(re.escape(t) for t in sorted(TOOLS, key=len, reverse=True))})(?![\w#+])")
 
